@@ -119,28 +119,26 @@ svg{display:block}
 .res.cnres .t{font-family:'Noto Sans SC','Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
   direction:ltr;text-align:left;unicode-bidi:isolate;line-height:1.75}
 
-/* tajweed colours: the rule classes are the ones used by the quran.com tajweed text,
-   the palette follows the Tajweed Quran convention (madd blue, ghunnah green, qalqalah red,
-   ikhfa purple, idgham orange, iqlab teal, silent letters grey) with night-mode variants */
-.tj1{color:#1f6fd0}.tj2{color:#0f4fa8}.tj3{color:#062a6e}.tj4{color:#6b46c1}
-.tj5{color:#157f3c}.tj6{color:#c62828}.tj7{color:#7b1fa2}.tj8{color:#a444c9}
-.tj9{color:#ef6c00}.tj10{color:#b45309}.tj11{color:#f9a825}.tj12{color:#8d6e63}
-.tj13{color:#5d4037}.tj14{color:#00838f}.tj15{color:#8a8a8a}.tj16{color:#6b6b6b}.tj17{color:#b0b0b0}
-html[data-theme=night] .tj1{color:#7ab3ff}html[data-theme=night] .tj2{color:#6fa2f5}
-html[data-theme=night] .tj3{color:#a9c6ff}html[data-theme=night] .tj4{color:#b39ddb}
-html[data-theme=night] .tj5{color:#7fd99a}html[data-theme=night] .tj6{color:#ff8a80}
-html[data-theme=night] .tj7{color:#d9a3e8}html[data-theme=night] .tj8{color:#e0b0f0}
-html[data-theme=night] .tj9{color:#ffb74d}html[data-theme=night] .tj10{color:#ffcc80}
-html[data-theme=night] .tj11{color:#ffd54f}html[data-theme=night] .tj12{color:#bcaaa4}
-html[data-theme=night] .tj13{color:#d7ccc8}html[data-theme=night] .tj14{color:#4dd0e1}
-html[data-theme=night] .tj15{color:#bdbdbd}html[data-theme=night] .tj16{color:#cfcfcf}
-html[data-theme=night] .tj17{color:#9e9e9e}
-.lg{display:flex;flex-direction:column;gap:2px;margin-top:10px}
-.lg .rw{display:flex;align-items:center;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}
+/* tajweed colours, taken from the printed key of the mushaf he compares against:
+   red = every kind of madd, green = ghunnah / ikhfa / idgham / iqlab,
+   blue = qalqalah, grey = what is not pronounced, laam shamsiyah, hamzat wasl.
+   Night mode keeps the same hue, one step lighter. */
+.tj1,.tj2,.tj3,.tj4{color:#c62828}
+.tj5,.tj7,.tj8,.tj9,.tj10,.tj11,.tj12,.tj13,.tj14{color:#1b6b3a}
+.tj6{color:#1558a8}
+.tj15,.tj16,.tj17{color:#7a7a7a}
+html[data-theme=night] .tj1,html[data-theme=night] .tj2,html[data-theme=night] .tj3,html[data-theme=night] .tj4{color:#ff8a80}
+html[data-theme=night] .tj5,html[data-theme=night] .tj7,html[data-theme=night] .tj8,html[data-theme=night] .tj9,
+html[data-theme=night] .tj10,html[data-theme=night] .tj11,html[data-theme=night] .tj12,html[data-theme=night] .tj13,
+html[data-theme=night] .tj14{color:#81c784}
+html[data-theme=night] .tj6{color:#90caf9}
+html[data-theme=night] .tj15,html[data-theme=night] .tj16,html[data-theme=night] .tj17{color:#bdbdbd}
+.lg{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.lg .grp{border-inline-start:4px solid;padding:2px 0 2px 10px}
+.lg .gh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;margin-bottom:4px}
 .lg .sw{width:16px;height:16px;border-radius:4px;flex:0 0 auto}
-.lg .nm{flex:1;font-size:14px}
-.lg .en{color:var(--muted);font-size:12px}
-.lg .ex{font-family:var(--quran-font);font-size:19px;line-height:1.6}
+.lg .rl{font-size:13.5px;line-height:1.9;color:var(--ink)}
+.lg .rl i{color:var(--muted);font-style:normal;font-size:12px}
 
 /* ---------- drawer ---------- */
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}

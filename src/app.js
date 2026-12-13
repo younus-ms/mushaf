@@ -448,32 +448,48 @@ function openTafsir(aid) {
   if (el) { var p = linesEl.querySelectorAll('.aya.hl'); for (var i = 0; i < p.length; i++) p[i].classList.remove('hl'); el.classList.add('hl'); }
 }
 
-var TJ_RULES = [
-  ['المد الطبيعي', 'Normal madd', '#1f6fd0'],
-  ['المد الجائز المنفصل', 'Permissible madd', '#0f4fa8'],
-  ['المد الواجب', 'Necessary madd', '#062a6e'],
-  ['المد الواجب المتصل', 'Obligatory madd', '#6b46c1'],
-  ['غنة', 'Ghunnah', '#157f3c'],
-  ['قلقلة', 'Qalqalah', '#c62828'],
-  ['إخفاء', 'Ikhfa', '#7b1fa2'],
-  ['إخفاء شفوي', 'Ikhfa shafawi', '#a444c9'],
-  ['إدغام بغنة', 'Idgham with ghunnah', '#ef6c00'],
-  ['إدغام بغير غنة', 'Idgham without ghunnah', '#b45309'],
-  ['إدغام شفوي', 'Idgham shafawi', '#f9a825'],
-  ['إدغام متجانسين', 'Idgham mutajanisayn', '#8d6e63'],
-  ['إدغام متقاربين', 'Idgham mutaqaribayn', '#5d4037'],
-  ['إقلاب', 'Iqlab', '#00838f'],
-  ['همزة وصل', 'Hamzat wasl', '#8a8a8a'],
-  ['لام شمسية', 'Laam shamsiyah', '#6b6b6b'],
-  ['حرف لا يُنطق', 'Silent letter', '#b0b0b0']
+var TJ_GROUPS = [
+  ['#c62828', 'أحمر — المدود', 'Red — madd', [
+    ['المد اللازم الكلمي (مثقل ومخفف)', 'Obligatory madd, connected, heavy and light'],
+    ['المد اللازم الحرفي', 'Obligatory madd, letters'],
+    ['المد الواجب المتصل', 'Connected obligatory madd'],
+    ['المد الجائز المنفصل', 'Separated permissible madd'],
+    ['مد الصلة', 'Silah madd'],
+    ['مد البدل', 'Badal madd'],
+    ['مد العارض للسكون', 'Madd before a sukoon'],
+    ['مد العوض', 'Iwad madd'],
+    ['مد الفرق', 'Farq madd']
+  ]],
+  ['#1b6b3a', 'أخضر — الغنة والإخفاء والإدغام', 'Green — ghunnah, ikhfa, idgham', [
+    ['غنة النون والميم المشددة', 'Ghunnah of doubled noon and meem'],
+    ['الإخفاء', 'Ikhfa'],
+    ['الإخفاء الشفوي', 'Ikhfa shafawi'],
+    ['الإقلاب', 'Iqlab'],
+    ['الإدغام بغنة', 'Idgham with ghunnah'],
+    ['الإدغام بغير غنة', 'Idgham without ghunnah'],
+    ['الإدغام الشفوي', 'Idgham shafawi'],
+    ['الإدغام المتجانسان', 'Idgham mutajanisayn'],
+    ['الإدغام المتقاربان', 'Idgham mutaqaribayn']
+  ]],
+  ['#1558a8', 'أزرق — القلقلة', 'Blue — qalqalah', [
+    ['القلقلة', 'Qalqalah']
+  ]],
+  ['#7a7a7a', 'رمادي — ما لا يُلفظ', 'Grey — not pronounced', [
+    ['ما لا يُلفظ', 'Silent letters'],
+    ['اللام الشمسية', 'Laam shamsiyah'],
+    ['همزة الوصل', 'Hamzat wasl in connected recitation']
+  ]]
 ];
 
 function openLegend() {
-  var h = '<div class="hint" style="margin:0 0 6px">' + T('tjLegend') + '</div><div class="lg">';
-  for (var i = 0; i < TJ_RULES.length; i++) {
-    h += '<div class="rw"><span class="sw" style="background:' + TJ_RULES[i][2] + '"></span>' +
-      '<span class="nm">' + TJ_RULES[i][0] + ' <span class="en">' + TJ_RULES[i][1] + '</span></span>' +
-      '<span class="ex tj' + (i + 1) + '">بِسۡمِ</span></div>';
+  var h = '<div class="hint" style="margin:0 0 4px">' + T('tjLegend') + '</div><div class="lg">';
+  for (var i = 0; i < TJ_GROUPS.length; i++) {
+    var g = TJ_GROUPS[i], rows = '';
+    for (var k = 0; k < g[3].length; k++) {
+      rows += '<div class="rl">' + g[3][k][0] + ' <i>' + g[3][k][1] + '</i></div>';
+    }
+    h += '<div class="grp" style="border-color:' + g[0] + '"><div class="gh"><span class="sw" style="background:' + g[0] +
+      '"></span>' + (S.lang === 'en' ? g[2] : g[1]) + '</div>' + rows + '</div>';
   }
   h += '</div>';
   showSheet(T('tjLegend'), h, {});

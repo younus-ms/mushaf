@@ -72,7 +72,7 @@ var STR = {
     tafsirTab: 'Tafsir', copy: 'Copy', copied: 'Copied', cnSize: 'Chinese size',
     tj: 'Tajweed', tjLegend: 'Tajweed colour legend', tjOn: 'Show tajweed colours', rule: 'Rule', frame: 'Page frame',
     keyIntro: 'Tajweed colours as in the printed key: red for madd, green for ghunnah, ikhfa, iqlab and idgham, blue for qalqalah, grey for what is not pronounced.',
-    about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), Amiri Quran under the SIL OFL 1.1. Translations: Chinese (Ma Jian), Swahili (King Fahd Complex), Indonesian (King Fahd Complex), and Hebrew (Mousa Asaad Odeh, 2010, published by the Ahmadiyya Muslim Community, covering Al-Fatihah, Al-Baqarah and Al-Imran only).' }
+    about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), Amiri Quran under the SIL OFL 1.1. Translations: Chinese (Ma Jian), Swahili (King Fahd Complex), Indonesian (King Fahd Complex), Japanese (Saeed Sato) and Hebrew (Darussalam Association, QuranEnc.com edition hebrew_darussalam).' }
 };
 function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
 

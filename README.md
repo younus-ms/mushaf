@@ -56,7 +56,7 @@ A mushaf app that renders the pages exactly as they are in the Madinah mushaf: 6
 
 - ٦٠٤ صفحة بترتيب المصحف، ١٥ سطراً في كل صفحة، وكل آية على سطرها من بيانات المصحف
 - كل سطر مضبوط الطرفين، والسطور القصيرة في وسط الصفحة كما في المصحف المطبوع
-- علامة نهاية الآية (۝) بالأرقام العربية كما في النص الأصلي
+- علامة نهاية الآية يرسمها التطبيق نفسه: دائرة برقم الآية بالأرقام العربية بداخلها، بنفس الشكل والحجم في كل الخطوط وفي كل مستويات التكبير، فلا تعتمد على رسم الخط للرقم
 - فهرس ١١٤ سورة بالاسم العربي والإنجليزي ورقم الصفحة وعدد الآيات
 - فهرس الأجزاء الثلاثين، وانتقال مباشر لأي صفحة من ١ إلى ٦٠٤
 - التفسير الميسر لكل آية في لوحة سفلية بحجم خط مستقل
@@ -72,7 +72,7 @@ A mushaf app that renders the pages exactly as they are in the Madinah mushaf: 6
 
 - 604 pages in mushaf order, 15 lines per page, every ayah on the line the dataset assigns it
 - Lines justified to the full width; short lines centred as in the printed mushaf
-- Ayah-end rosette (۝) with Arabic-Indic numbers, kept from the source text
+- The ayah-end marker is drawn by the app, not by the font: a ring with the Arabic-Indic ayah number inside, the same shape and size in every font and at every zoom level
 - Index of all 114 suras with Arabic and English names, page and ayah count
 - The 30 juz index and direct jump to any page from 1 to 604
 - Al-Muyassar tafsir for any ayah in a bottom sheet with its own font size

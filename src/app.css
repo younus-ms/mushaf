@@ -84,6 +84,19 @@ svg{display:block}
 .aya{cursor:pointer;border-radius:3px;transition:background .15s}
 .aya:hover{background:rgba(169,130,47,.10)}
 .aya.hl{background:rgba(169,130,47,.22);box-shadow:0 0 0 2px rgba(169,130,47,.18)}
+/* ayah-end marker drawn by the app, never by the Quran font: same ring, same size and the
+   same Arabic-Indic number in every font, at every zoom level */
+.amk{
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  width:.97em;height:.97em;font-size:1em;line-height:1;
+  border:.055em solid currentColor;border-radius:50%;margin:0 .2em;
+  vertical-align:middle;
+  font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+  font-weight:400;letter-spacing:0;font-variant-numeric:normal;
+}
+.nw{white-space:nowrap}
+.amk b{font-weight:400;font-size:.54em;line-height:1;letter-spacing:0}
+.amk.n3 b{font-size:.42em}
 .li.band .in{
   width:100%;display:flex;align-items:center;gap:12px;color:var(--gold);
   font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;font-size:.78em;line-height:1.2;

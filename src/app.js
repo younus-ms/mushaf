@@ -115,8 +115,16 @@ function slotHtml(slot) {
     var out = '';
     for (var i = 0; i < slot[1].length; i++) {
       var seg = slot[1][i], a = AY[seg[0] - 1];
-      var txt = a[3].slice(seg[1], seg[2]).join(' ');
-      if (seg[3]) txt += '۝' + ar(a[1]);
+      var ws = a[3].slice(seg[1], seg[2]), txt;
+      if (seg[3]) {
+        // keep the marker glued to the last word of the aya so it can never start a line
+        var num = ar(a[1]), last = ws.pop() || '';
+        txt = (ws.length ? ws.join(' ') + ' ' : '') +
+              '<span class="nw">' + last +
+              '<span class="amk' + (num.length > 2 ? ' n3' : '') + '"><b>' + num + '</b></span></span>';
+      } else {
+        txt = ws.join(' ');
+      }
       if (i) out += ' ';
       out += '<span class="aya" data-a="' + seg[0] + '">' + txt + '</span>';
     }
@@ -195,13 +203,13 @@ function fit(sparse) {
   var w100 = [], mx = 0;
   for (i = 0; i < tis.length; i++) {
     if (!tis[i]) { w100.push(0); continue; }
-    probe.textContent = tis[i].textContent;
+    probe.innerHTML = tis[i].innerHTML;
     var w = probe.getBoundingClientRect().width;
     w100.push(w); if (w > mx) mx = w;
   }
   document.body.removeChild(probe);
   var hr = inkRatio(curFont().fam);
-  var f = mx > 0 ? Math.min(100 * iw * 0.985 / mx, rowH / hr) : rowH / hr * 0.5;
+  var f = mx > 0 ? Math.min(100 * iw * 0.975 / mx, rowH / hr) : rowH / hr * 0.5;
   f = Math.max(8, Math.round(f * 10) / 10);
   linesEl.style.fontSize = f + 'px';
   var lim = iw * (sparse ? 0.995 : 0.86);

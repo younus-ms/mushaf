@@ -49,7 +49,8 @@ var STR = {
     resumed: 'متابعة القراءة من صفحة', searchHint: 'البحث يعمل بدون تشكيل ولا همزات: اكتب «الرحمن» أو «القران».',
     markAya: 'علامة على هذه الآية', unmarkAya: 'إزالة العلامة', reading: 'المصحف', tapAya: 'اضغط أي آية لعرض تفسيرها', quranFont: 'خط المصحف',
     tafsirTab: 'التفسير الميسر', copy: 'نسخ', copied: 'تم النسخ', cnSize: 'حجم الصينية',
-    tj: 'تجويد', tjLegend: 'دليل ألوان التجويد', tjOn: 'عرض ألوان التجويد', rule: 'الحكم',
+    tj: 'تجويد', tjLegend: 'دليل ألوان التجويد', tjOn: 'عرض ألوان التجويد', rule: 'الحكم', frame: 'إطار الصفحة',
+    keyIntro: 'ألوان التجويد كما في مفتاح المصحف المطبوع: أحمر للمدود، وأخضر للغنة والإخفاء والإقلاب والإدغام، وأزرق للقلقلة، ورمادي لما لا يُلفظ.',
     about: 'نص المصحف من ملف hafsData (6236 آية، 604 صفحات). التفسير الميسر من مجمع الملك فهد. الخطوط: عثماني حفص وعثمان طه من مجمع الملك فهد لطباعة المصحف الشريف (رخصة مجانية للاستخدام والتوزيع بدون تعديل)، وأميري قرآن برخصة OFL 1.1.' },
   en: { index: 'Index', suras: 'Suras', jozz: 'Juz', search: 'Search', marks: 'Bookmarks',
     settings: 'Settings', tafsir: 'Al-Muyassar Tafsir', page: 'Page', jump: 'Go to page',
@@ -61,18 +62,19 @@ var STR = {
     resumed: 'Resumed at page', searchHint: 'Search ignores diacritics and hamza forms: try «الرحمن» or «القران».',
     markAya: 'Bookmark this ayah', unmarkAya: 'Remove bookmark', reading: 'Mushaf', tapAya: 'Tap any ayah to read its tafsir', quranFont: 'Quran font',
     tafsirTab: 'Tafsir', copy: 'Copy', copied: 'Copied', cnSize: 'Chinese size',
-    tj: 'Tajweed', tjLegend: 'Tajweed colour legend', tjOn: 'Show tajweed colours', rule: 'Rule',
+    tj: 'Tajweed', tjLegend: 'Tajweed colour legend', tjOn: 'Show tajweed colours', rule: 'Rule', frame: 'Page frame',
+    keyIntro: 'Tajweed colours as in the printed key: red for madd, green for ghunnah, ikhfa, iqlab and idgham, blue for qalqalah, grey for what is not pronounced.',
     about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), and Amiri Quran under the SIL OFL 1.1.' }
 };
 function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
 
 var KEY = 'mushaf.v1';
-var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, cn: 1, ctab: 0, tj: 0, marks: [], hl: 0, font: 'hafs' };
+var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, cn: 1, ctab: 0, tj: 0, frame: 1, seenKey: 0, marks: [], hl: 0, font: 'hafs' };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
     var o = JSON.parse(localStorage.getItem(KEY) || '{}');
-    ['p', 'lang', 'theme', 'zoom', 'tfs', 'cn', 'ctab', 'tj', 'marks', 'font'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
+    ['p', 'lang', 'theme', 'zoom', 'tfs', 'cn', 'ctab', 'tj', 'frame', 'seenKey', 'marks', 'font'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
   } catch (e) {}
 }
 
@@ -161,7 +163,20 @@ function slotHtml(slot) {
   return null;
 }
 
+var TJ_KEY = [['#c62828', 'مدّ'], ['#1b6b3a', 'غنة وإخفاء وإدغام'], ['#1558a8', 'قلقلة'], ['#7a7a7a', 'ما لا يُلفظ']];
+function buildKey() {
+  var el = $('#tjKey'), h = '';
+  for (var i = 0; i < TJ_KEY.length; i++)
+    h += '<span class="k"><span class="d" style="background:' + TJ_KEY[i][0] + '"></span>' + TJ_KEY[i][1] + '</span>';
+  el.innerHTML = h;
+}
+buildKey();
+
 function render(p, hl) {
+  pageEl.classList.toggle('framed', !!S.frame);
+  var showKey = !!(S.tj && S.frame);
+  $('#tjKey').classList.toggle('show', showKey);
+  pageEl.style.paddingBottom = showKey ? '22px' : '';
   p = Math.max(1, Math.min(PAGES, p | 0));
   S.p = p; S.hl = hl || 0; save();
   var slots = PG[p - 1], meta = PM[p - 1];
@@ -202,6 +217,8 @@ function sizePage() {
   if (pw > availW) { pw = availW; ph = pw * 24 / 17; }
   pw = Math.max(180, Math.floor(pw * S.zoom)); ph = Math.max(254, Math.floor(ph * S.zoom));
   pageEl.style.width = pw + 'px'; pageEl.style.height = ph + 'px';
+  var key = $('#tjKey');
+  if (key) key.style.fontSize = Math.max(8, Math.round(pw * 0.022)) + 'px';
 }
 
 function fit(sparse) {
@@ -481,8 +498,8 @@ var TJ_GROUPS = [
   ]]
 ];
 
-function openLegend() {
-  var h = '<div class="hint" style="margin:0 0 4px">' + T('tjLegend') + '</div><div class="lg">';
+function openLegend(first) {
+  var h = '<div class="hint" style="margin:0 0 8px">' + T('keyIntro') + '</div><div class="lg">';
   for (var i = 0; i < TJ_GROUPS.length; i++) {
     var g = TJ_GROUPS[i], rows = '';
     for (var k = 0; k < g[3].length; k++) {
@@ -493,6 +510,8 @@ function openLegend() {
   }
   h += '</div>';
   showSheet(T('tjLegend'), h, {});
+  var b = $('#shClose');
+  if (first && b) { S.seenKey = 1; save(); }
 }
 
 function openSettings() {
@@ -501,6 +520,7 @@ function openSettings() {
     '<button data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">English</button></div></div>' +
     '<div class="setrow"><span class="lb">' + T('night') + '</span><button class="switch ' + (S.theme === 'night' ? 'on' : '') + '" id="swNight"></button></div>' +
     '<div class="setrow"><span class="lb">' + T('tjOn') + '</span><button class="switch ' + (S.tj ? 'on' : '') + '" id="swTj"></button></div>' +
+    '<div class="setrow"><span class="lb">' + T('frame') + '</span><button class="switch ' + (S.frame ? 'on' : '') + '" id="swFrame"></button></div>' +
     '<div class="setrow"><span class="lb">' + T('tjLegend') + '</span><button class="seg" id="bLegend" style="padding:7px 14px;border-radius:9px">' + T('tjLegend') + '</button></div>' +
     '<div class="setrow"><span class="lb">' + T('pageSize') + '</span><div class="step"><button id="zOut">−</button><span style="min-width:52px;text-align:center" id="zVal">' + ui(Math.round(S.zoom * 100)) + '٪</span><button id="zIn">+</button></div></div>' +
     '<div class="setrow"><span class="lb">' + T('tafsirSize') + '</span><div class="step"><button id="tOut">−</button><span style="min-width:52px;text-align:center" id="tVal">' + ui(Math.round(S.tfs * 100)) + '٪</span><button id="tIn">+</button></div></div>' +
@@ -513,6 +533,7 @@ function openSettings() {
   showSheet(T('settings'), body);
   $('#swNight').onclick = function () { S.theme = S.theme === 'night' ? 'light' : 'night'; applyTheme(); this.classList.toggle('on'); save(); };
   $('#swTj').onclick = function () { S.tj = S.tj ? 0 : 1; this.classList.toggle('on', !!S.tj); save(); render(S.p, S.hl); };
+  $('#swFrame').onclick = function () { S.frame = S.frame ? 0 : 1; this.classList.toggle('on', !!S.frame); pageEl.classList.toggle('framed', !!S.frame); save(); };
   $('#bLegend').onclick = openLegend;
   $$('[data-lang]').forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); $$('[data-lang]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   $('#zIn').onclick = function () { S.zoom = Math.min(2.6, +(S.zoom + .1).toFixed(2)); $('#zVal').textContent = ui(Math.round(S.zoom * 100)) + '٪'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
@@ -643,6 +664,9 @@ function boot() {
   var qp = {}, hp = h.split('&');
   hp.forEach(function (kv) { var x = kv.split('='); if (x[0]) qp[x[0]] = decodeURIComponent(x[1] || ''); });
   if (qp.theme === 'night' || qp.theme === 'light') S.theme = qp.theme;
+  if (qp.tj !== undefined) S.tj = (+qp.tj) ? 1 : 0;
+  if (qp.key === '0') S.seenKey = 1;
+  if (qp.frame !== undefined) S.frame = (+qp.frame) ? 1 : 0;
   if (qp.lang === 'en' || qp.lang === 'ar') S.lang = qp.lang;
   if (qp.zoom) S.zoom = Math.min(2.6, Math.max(.6, parseFloat(qp.zoom) || 1));
   if (qp.font) S.font = qp.font;
@@ -663,8 +687,10 @@ function boot() {
   });
   if (qp.t && hl) openTafsir(hl);
   else if (qp.panel === 'settings') openSettings();
+  else if (qp.panel === 'key') openLegend(false);
   else if (qp.panel) openDrawer(qp.panel);
   else if (qp.q) { openDrawer('search'); $('#q').value = qp.q; doSearch(qp.q); }
+  else if (!S.seenKey) openLegend(true);
   else if (S.p > 1) toast(T('resumed') + ' ' + ui(S.p));
 }
 window.__back = function () {

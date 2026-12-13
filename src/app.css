@@ -87,58 +87,49 @@ svg{display:block}
 /* ayah-end marker drawn by the app, never by the Quran font: same ring, same size and the
    same Arabic-Indic number in every font, at every zoom level */
 .amk{
-  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
-  width:.97em;height:.97em;font-size:1em;line-height:1;
-  border:.055em solid currentColor;border-radius:50%;margin:0 .2em;
-  vertical-align:middle;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  box-sizing:border-box;width:1.14em;height:1.14em;font-size:1em;line-height:1;
+  margin:0 .18em;vertical-align:-.14em;
   font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
   font-weight:400;letter-spacing:0;font-variant-numeric:normal;
 }
-.nw{white-space:nowrap}
-.amk b{font-weight:400;font-size:.54em;line-height:1;letter-spacing:0}
-.amk.n3 b{font-size:.42em}
-.li.band .in{
-  width:100%;display:flex;align-items:center;gap:12px;color:var(--gold);
-  font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;font-size:.78em;line-height:1.2;
+/* the rosette is a mask painted with the text colour, so it follows the theme and the font size */
+.amk::before{
+  content:'';position:absolute;inset:0;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'><g fill='none' stroke='white' stroke-width='2.3'><circle cx='22' cy='22' r='13.2'/><circle cx='22' cy='22' r='9.6' stroke-width='1.1'/></g><g fill='white'><circle cx='39.5' cy='22' r='2.4'/><circle cx='34.4' cy='34.4' r='2.4'/><circle cx='22' cy='39.5' r='2.4'/><circle cx='9.6' cy='34.4' r='2.4'/><circle cx='4.5' cy='22' r='2.4'/><circle cx='9.6' cy='9.6' r='2.4'/><circle cx='22' cy='4.5' r='2.4'/><circle cx='34.4' cy='9.6' r='2.4'/></g></svg>") center/contain no-repeat;
+  mask:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'><g fill='none' stroke='white' stroke-width='2.3'><circle cx='22' cy='22' r='13.2'/><circle cx='22' cy='22' r='9.6' stroke-width='1.1'/></g><g fill='white'><circle cx='39.5' cy='22' r='2.4'/><circle cx='34.4' cy='34.4' r='2.4'/><circle cx='22' cy='39.5' r='2.4'/><circle cx='9.6' cy='34.4' r='2.4'/><circle cx='4.5' cy='22' r='2.4'/><circle cx='9.6' cy='9.6' r='2.4'/><circle cx='22' cy='4.5' r='2.4'/><circle cx='34.4' cy='9.6' r='2.4'/></g></svg>") center/contain no-repeat;
 }
-.li.band .in::before,.li.band .in::after{content:'';flex:1 1 auto;height:1px;background:var(--gold2)}
-.li.band .nm{
-  padding:1px 14px;border:1px solid var(--gold2);border-radius:2px;white-space:nowrap;
-  background:linear-gradient(180deg,rgba(216,189,130,.16),rgba(216,189,130,.04));
+.amk b{position:relative;font-weight:400;font-size:.5em;line-height:1;letter-spacing:0}
+.amk.n3 b{font-size:.4em}
+/* ornamental sura band */
+.li.band .nm{border:1px solid var(--gold2);box-shadow:0 0 0 1px var(--page) inset,0 0 0 2px var(--gold2) inset}
+.li.band .nm::before,.li.band .nm::after{content:'\2756';color:var(--gold);font-size:.8em;margin:0 7px;vertical-align:.05em}
+/* printed frame around the page, with the colour key at its foot */
+#page{position:relative}
+#page.framed::after{
+  content:'';position:absolute;inset:5px;pointer-events:none;border-radius:4px;
+  border:1.6px solid var(--gold2);
+  box-shadow:inset 0 0 0 2px var(--page),inset 0 0 0 3.4px var(--gold2);
 }
-.li.basm{justify-content:center}
-.li.basm .bs{font-family:var(--quran-font);font-size:.92em;color:var(--ink);opacity:.95}
-
-/* ayah sheet: tafsir / Chinese tabs */
-.shseg{display:flex;gap:6px;margin:12px 0 2px}
-.shseg button{flex:0 0 auto;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--page);color:var(--muted);font-size:13.5px}
-.shseg button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.cn{direction:ltr;text-align:left;unicode-bidi:isolate;margin-top:10px;line-height:1.8;color:var(--ink);
-  font-family:'Noto Sans SC','Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Heiti SC',sans-serif;
-  font-size:17px;-webkit-user-select:text;user-select:text;white-space:normal;word-break:normal}
-.res.cnres .t{font-family:'Noto Sans SC','Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
-  direction:ltr;text-align:left;unicode-bidi:isolate;line-height:1.75}
-
-/* tajweed colours, taken from the printed key of the mushaf he compares against:
-   red = every kind of madd, green = ghunnah / ikhfa / idgham / iqlab,
-   blue = qalqalah, grey = what is not pronounced, laam shamsiyah, hamzat wasl.
-   Night mode keeps the same hue, one step lighter. */
-.tj1,.tj2,.tj3,.tj4{color:#c62828}
-.tj5,.tj7,.tj8,.tj9,.tj10,.tj11,.tj12,.tj13,.tj14{color:#1b6b3a}
-.tj6{color:#1558a8}
-.tj15,.tj16,.tj17{color:#7a7a7a}
-html[data-theme=night] .tj1,html[data-theme=night] .tj2,html[data-theme=night] .tj3,html[data-theme=night] .tj4{color:#ff8a80}
-html[data-theme=night] .tj5,html[data-theme=night] .tj7,html[data-theme=night] .tj8,html[data-theme=night] .tj9,
-html[data-theme=night] .tj10,html[data-theme=night] .tj11,html[data-theme=night] .tj12,html[data-theme=night] .tj13,
-html[data-theme=night] .tj14{color:#81c784}
-html[data-theme=night] .tj6{color:#90caf9}
-html[data-theme=night] .tj15,html[data-theme=night] .tj16,html[data-theme=night] .tj17{color:#bdbdbd}
-.lg{display:flex;flex-direction:column;gap:14px;margin-top:10px}
-.lg .grp{border-inline-start:4px solid;padding:2px 0 2px 10px}
-.lg .gh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;margin-bottom:4px}
-.lg .sw{width:16px;height:16px;border-radius:4px;flex:0 0 auto}
-.lg .rl{font-size:13.5px;line-height:1.9;color:var(--ink)}
-.lg .rl i{color:var(--muted);font-style:normal;font-size:12px}
+#page.framed::before{
+  content:'';position:absolute;inset:5px;pointer-events:none;z-index:2;border-radius:4px;
+  background:
+    radial-gradient(circle at 6px 6px,var(--gold) 1.6px,transparent 1.8px) left top/14px 14px no-repeat,
+    radial-gradient(circle at 8px 8px,var(--gold) 1.6px,transparent 1.8px) right top/14px 14px no-repeat,
+    radial-gradient(circle at 8px 8px,var(--gold) 1.6px,transparent 1.8px) left bottom/14px 14px no-repeat,
+    radial-gradient(circle at 8px 8px,var(--gold) 1.6px,transparent 1.8px) right bottom/14px 14px no-repeat;
+}
+#tjKey{
+  display:none;position:absolute;left:10px;right:10px;bottom:4px;z-index:3;
+  align-items:center;justify-content:space-around;gap:6px;
+  padding:0 4px 2px;color:var(--muted);direction:rtl;
+  font-family:'Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;
+}
+#page.framed #tjKey.show{display:flex}
+#tjKey .k{display:flex;align-items:center;gap:3px;white-space:nowrap}
+#tjKey .d{width:.62em;height:.62em;border-radius:50%;flex:0 0 auto}
+html[data-theme=night] #page.framed::after{border-color:var(--gold2);opacity:.85}
+html[data-theme=night] #page.framed::before{opacity:.5}
 
 /* ---------- drawer ---------- */
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}

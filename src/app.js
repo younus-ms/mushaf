@@ -537,13 +537,13 @@ function openTafsir(aid) {
   }
   body += '<div id="shNote" class="langnote" style="display:none"></div>';
   for (li = 0; li < langs.length; li++) {
-    var L = langs[li], cls = L.c === 'ar' ? 'tsr' : 'tr ' + L.c;
+    var L = langs[li], cls = L.c === 'ar' ? 'tsr' : 'tr ' + L.c, rtl = (L.c === 'he' || L.c === 'he2');
     var txt;
     if (L.text) txt = L.text;
     else if (!TX) txt = '<i style="opacity:.7">—</i>';
     else if (LANGNOTE[L.c]) txt = '<i style="opacity:.75">' + T('notCovered') + ' ' + (LANGNOTE[L.c][S.lang] || LANGNOTE[L.c].en) + '</i>';
     else txt = '<i style="opacity:.7">' + T('noTafsir') + '</i>';
-    body += '<div class="' + cls + '" data-cl="' + L.c + '">' + txt + '</div>';
+    body += '<div class="' + cls + '"' + (cls.indexOf('tr') === 0 ? ' dir="' + (rtl ? 'rtl' : 'ltr') + '"' : '') + ' data-cl="' + L.c + '">' + txt + '</div>';
   }
   body += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
     '<button class="seg" id="tsrMark" style="padding:8px 14px;border-radius:9px">' +

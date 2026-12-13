@@ -47,6 +47,7 @@ var STR = {
     night: 'الوضع الليلي', pageSize: 'حجم الصفحة', tafsirSize: 'حجم التفسير', close: 'إغلاق',
     sura: 'سورة', aya: 'آية', juz: 'الجزء', noTafsir: 'لا يوجد تفسير مسجّل لهذه الآية.',
     notCovered: 'هذه الترجمة لا تغطي هذه السورة.',
+    sources: 'المصادر والمراجع', view: 'عرض', srcNote: 'كل ترجمة معروضة هنا مذكورة بمترجمها وناشرها ومصدرها. الترجمة العبرية الحالية تغطي ثلاث سور فقط.',
     dbMissing: 'قاعدة التراجم والتفسير غير محمّلة. ضع ملف mushaf.db في نفس مجلد هذا الملف ثم أعد الفتح، أو اختر الملف يدوياً.',
     dbPick: 'اختيار ملف mushaf.db', dbOk: 'تم تحميل قاعدة التراجم', dbBad: 'تعذّر قراءة هذا الملف.',
     resumed: 'متابعة القراءة من صفحة', searchHint: 'البحث يعمل بدون تشكيل ولا همزات: اكتب «الرحمن» أو «القران».',
@@ -63,6 +64,7 @@ var STR = {
     night: 'Night mode', pageSize: 'Page size', tafsirSize: 'Tafsir size', close: 'Close',
     sura: 'Sura', aya: 'Ayah', juz: 'Juz', noTafsir: 'No tafsir recorded for this ayah.',
     notCovered: 'This translation does not cover this sura.',
+    sources: 'Sources', view: 'View', srcNote: 'Every translation shown here is listed with its translator, publisher and source. The Hebrew entry currently covers three suras only.',
     dbMissing: 'The tafsir and translations database is not loaded. Put mushaf.db in the same folder as this file and reopen, or choose the file manually.',
     dbPick: 'Choose mushaf.db', dbOk: 'Database loaded', dbBad: 'Could not read that file.',
     resumed: 'Resumed at page', searchHint: 'Search ignores diacritics and hamza forms: try «الرحمن» or «القران».',
@@ -451,9 +453,22 @@ function hideSheet() { sheet.classList.remove('show'); sheetOpen = false; if (!d
 
 /* ---------- text database: tafsir and translations live in mushaf.db ---------- */
 var TX = null, TXLANGS = [], TXERR = '', lastAid = 0;
-var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia', he: 'עברית — Al-Fatihah, Al-Baqarah, Al-Imran' };
-var LANGNOTE = { he: { ar: 'ترجمة موسى أسعد عودة، 2010 — تغطي الفاتحة والبقرة وآل عمران فقط.',
-                       en: 'Mousa Asaad Odeh, 2010 - covers Al-Fatihah, Al-Baqarah and Al-Imran only.' } };
+var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia', he: 'עברית', ja: '日本語' };
+/* every translation carries its reference: translator, publisher/edition and the exact source */
+var LANGNOTE = {
+  ar: { ar: 'التفسير الميسر — إصدار مجمع الملك فهد لطباعة المصحف الشريف، مأخوذ من ملف hafsData v2-0.',
+        en: 'Al-Muyassar tafsir - King Fahd Complex for the Printing of the Holy Quran, taken from the hafsData v2-0 file.' },
+  zh: { ar: 'الترجمة الصينية (ما جيان) — مستخرجة من الملف الذي أرسله المستخدم.',
+        en: 'Chinese translation (Ma Jian) - extracted from the file the user sent.' },
+  sw: { ar: 'الترجمة السواحيلية — مجمع الملك فهد لطباعة المصحف الشريف، من ملف «ترجمات معاني القرآن - السواحلية» (1568 صفحة).',
+        en: 'Swahili - King Fahd Complex for the Printing of the Holy Quran, from his file "ترجمات معاني القرآن - السواحلية" (1,568 pages).' },
+  id: { ar: 'الترجمة الإندونيسية — مجمع الملك فهد لطباعة المصحف الشريف، من ملف «ترجمات معاني القرآن - الأندونيسية» (1152 صفحة).',
+        en: 'Indonesian - King Fahd Complex for the Printing of the Holy Quran, from his file "ترجمات معاني القرآن - الأندونيسية" (1,152 pages).' },
+  he: { ar: 'العبرية: موسى أسعد عودة، 2010، الجماعة الإسلامية الأحمدية، حيفا — من ملفه «Holy-Quran-Hebrew-3-Surahs»، تغطي الفاتحة والبقرة وآل عمران فقط (483 آية).',
+        en: 'Hebrew: Mousa Asaad Odeh, 2010, Ahmadiyya Muslim Community, Haifa - from his file "Holy-Quran-Hebrew-3-Surahs", covering Al-Fatihah, Al-Baqarah and Al-Imran only (483 ayahs).' },
+  ja: { ar: 'اليابانية: سعيد ساتو (Saeed Sato) — إصدار QuranEnc «japanese_saeedsato» v1.0.13، مطابق لملفه الممسوح صفحة بصفحة.',
+        en: 'Japanese: Saeed Sato - QuranEnc edition "japanese_saeedsato" v1.0.13, matched against his scanned file page by page.' }
+};
 
 function txLoad(buf) {
   var db = new MushafDB(buf), rows = db.rows('texts'), map = {}, langs = {}, i, r, k;
@@ -625,6 +640,22 @@ function openLegend(first) {
   if (first && b) { S.seenKey = 1; save(); }
 }
 
+function openSources() {
+  var order = ['ar'].concat(TXLANGS);
+  var body = '<div class="srclist">';
+  for (var i = 0; i < order.length; i++) {
+    var c = order[i];
+    var n = LANGNOTE[c] ? (LANGNOTE[c][S.lang] || LANGNOTE[c].en) : '';
+    var rows = 0;
+    if (TX) for (var k in TX) if (TX[k][c]) rows++;
+    body += '<div class="srcrow"><div class="srcname">' + (LANGNAME[c] || c.toUpperCase()) +
+      '<span class="srccount">' + ui(rows) + ' / ' + ui(6236) + '</span></div>' +
+      '<div class="srcref">' + n + '</div></div>';
+  }
+  body += '</div><div class="hint" style="margin-top:12px">' + T('srcNote') + '</div>';
+  showSheet(T('sources'), body);
+}
+
 function openSettings() {
   var body = '<div class="setrow"><span class="lb">' + T('language') + '</span>' +
     '<div class="seg"><button data-lang="ar" class="' + (S.lang === 'ar' ? 'on' : '') + '">العربية</button>' +
@@ -640,12 +671,14 @@ function openSettings() {
     FONTS.map(function (f) { return '<option value="' + f.id + '"' + (S.font === f.id ? ' selected' : '') + '>' + (S.lang === 'en' ? f.en : f.ar) + '</option>'; }).join('') +
     '</select></div>' +
     '<div class="fprev" id="fPrev" style="font-family:var(--quran-font);font-size:26px;line-height:2;text-align:center;padding:10px 4px 4px;color:var(--ink)">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ۝١</div>' +
+    '<div class="setrow"><span class="lb">' + T('sources') + '</span><button class="seg" id="bSources" style="padding:7px 14px;border-radius:9px">' + T('view') + '</button></div>' +
     '<div class="hint" style="border-top:1px solid var(--line);margin-top:8px;padding-top:10px">' + T('about') + '</div>';
   showSheet(T('settings'), body);
   $('#swNight').onclick = function () { S.theme = S.theme === 'night' ? 'light' : 'night'; applyTheme(); this.classList.toggle('on'); save(); };
   $('#swTj').onclick = function () { S.tj = S.tj ? 0 : 1; this.classList.toggle('on', !!S.tj); save(); render(S.p, S.hl); };
   $('#swFrame').onclick = function () { S.frame = S.frame ? 0 : 1; this.classList.toggle('on', !!S.frame); pageEl.classList.toggle('framed', !!S.frame); save(); };
   $('#bLegend').onclick = openLegend;
+  $('#bSources').onclick = openSources;
   $$('[data-lang]').forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); $$('[data-lang]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
   $('#zIn').onclick = function () { S.zoom = Math.min(2.6, +(S.zoom + .1).toFixed(2)); $('#zVal').textContent = ui(Math.round(S.zoom * 100)) + '٪'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
   $('#zOut').onclick = function () { S.zoom = Math.max(.6, +(S.zoom - .1).toFixed(2)); $('#zVal').textContent = ui(Math.round(S.zoom * 100)) + '٪'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };

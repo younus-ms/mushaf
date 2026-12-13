@@ -123,7 +123,7 @@ The Android project in `android/` is a single WebView that loads `assets/index.h
 - نص المصحف: ملف `hafsData_v2-0.xlsx` (ورقة HafsData_2.0) — ٦٢٣٦ آية بأعمدة الصفحة والجزء والسورة ورقم الآية وأول سطر وآخر سطر والنص العثماني والنص الإملائي.
 - التفسير: ملف `tafseerMouaser_v03.xlsx` — التفسير الميسر لكل آية، والصادر عن مجمع الملك فهد لطباعة المصحف الشريف.
 - الخطوط: أربعة خطوط مضمّنة داخل الملف النهائي حتى يعمل بدون إنترنت، ويُختار بينها من الإعدادات:
-  - **عثماني حفص (مجمع الملك فهد)** `fonts/UthmanicHafsV20.ttf` — الافتراضي، وهو الوحيد الذي يرسم كل علامات النص العثماني في البيانات (٨٢ محرفاً مختلفاً، صفر محرف ناقص).
+  - **عثماني حفص (مجمع الملك فهد)** `fonts/UthmanicHafsV20.ttf` — الافتراضي، وهو الوحيد الذي يرسم كل محارف نص الآيات في البيانات (٨١ محرفاً مختلفاً، صفر ناقص).
   - **عثمان طه ناسخ** `fonts/UthmanTN1.ttf` و**عثمان طه ناسخ عريض** `fonts/UthmanTN1B.ttf` — يحتاجان ٢٣ محرفاً غير موجودين في الخط (علامات وقف وألف خنجرية)، فتُرسم من الخط الاحتياطي.
   - **أميري قرآن** `fonts/AmiriQuran-Regular.ttf` — محرف واحد ناقص (U+065E).
 - تراخيص الخطوط: الخطوط الثلاثة الأولى من مجمع الملك فهد لطباعة المصحف الشريف، منشورة تحت رخصة المستخدم النهائي الإلكترونية للمجمع (نسختها في `fonts/KFGQPC-EULA.txt`): الاستخدام والنسخ والتوزيع مجاناً، مع منع تعديل الخط أو بيعه. وُزّعت هنا كما هي بدون أي تعديل، ومضمّنة كما هي داخل التطبيق. وخط **أميري قرآن** للمصمم خالد حسني ومشروع Amiri تحت رخصة SIL Open Font License 1.1 (نسختها في `fonts/OFL.txt`).
@@ -136,7 +136,7 @@ The Android project in `android/` is a single WebView that loads `assets/index.h
 - Quran text: `hafsData_v2-0.xlsx` (sheet HafsData_2.0) — 6,236 ayahs with page, juz, sura, ayah number, first and last line, Uthmani text and plain spelling.
 - Tafsir: `tafseerMouaser_v03.xlsx` — Al-Muyassar tafsir for every ayah, published by the King Fahd Glorious Quran Printing Complex.
 - Fonts: four fonts embedded in the final file so it works offline, chosen in the settings:
-  - **Uthmanic Hafs (KFGQPC)** `fonts/UthmanicHafsV20.ttf` — the default, and the only one that draws every mark in the dataset's Uthmani text (82 distinct characters, zero missing).
+  - **Uthmanic Hafs (KFGQPC)** `fonts/UthmanicHafsV20.ttf` — the default, and the only one that draws every character of the ayah text in the dataset (81 distinct characters, zero missing).
   - **Uthman Taha Naskh** `fonts/UthmanTN1.ttf` and **Uthman Taha Naskh Bold** `fonts/UthmanTN1B.ttf` — each missing 23 characters (waqf marks and superscript alef), which fall back to the next font in the stack.
   - **Amiri Quran** `fonts/AmiriQuran-Regular.ttf` — one missing character (U+065E).
 - Font licences: the first three are from the King Fahd Glorious Quran Printing Complex, published under the Complex's electronic end-user licence (`fonts/KFGQPC-EULA.txt`): free use, copying and distribution, no modifying or selling the font itself. They are redistributed here unmodified and embedded as they are. **Amiri Quran** is by Khaled Hosny and the Amiri project under the SIL Open Font License 1.1 (`fonts/OFL.txt`).

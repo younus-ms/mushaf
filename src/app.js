@@ -458,8 +458,8 @@ var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: '
 var LANGNOTE = {
   ar: { ar: 'التفسير الميسر — إصدار مجمع الملك فهد لطباعة المصحف الشريف، مأخوذ من ملف hafsData v2-0.',
         en: 'Al-Muyassar tafsir - King Fahd Complex for the Printing of the Holy Quran, taken from the hafsData v2-0 file.' },
-  zh: { ar: 'الترجمة الصينية (ما جيان) — مستخرجة من الملف الذي أرسله المستخدم.',
-        en: 'Chinese translation (Ma Jian) - extracted from the file the user sent.' },
+  zh: { ar: 'الصينية: محمد ماجن (ما جيان Ma Jian)، إصدار QuranEnc «chinese_makin» v1.0.2، تحديث 2022-09-07، بإشراف مركز رواد الترجمة — النص من ملف المستخدم، مطابق لهذا الإصدار في 3954 آية حرفياً و4292 بعد تجاهل الترقيم، والباقي فروق صياغة طفيفة.',
+        en: 'Chinese: Ma Jian (马坚 / Muhammad Makeen) - QuranEnc edition "chinese_makin" v1.0.2, updated 2022-09-07, developed under the Rowwad Translation Center. The text in this build comes from the user\'s own file: identical to that edition in 3,954 ayahs and in 4,292 once punctuation is ignored; the rest are minor wording variants.' },
   sw: { ar: 'الترجمة السواحيلية — مجمع الملك فهد لطباعة المصحف الشريف، من ملف «ترجمات معاني القرآن - السواحلية» (1568 صفحة).',
         en: 'Swahili - King Fahd Complex for the Printing of the Holy Quran, from his file "ترجمات معاني القرآن - السواحلية" (1,568 pages).' },
   id: { ar: 'الترجمة الإندونيسية — مجمع الملك فهد لطباعة المصحف الشريف، من ملف «ترجمات معاني القرآن - الأندونيسية» (1152 صفحة).',

@@ -69,7 +69,7 @@ var STR = {
 function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
 
 var KEY = 'mushaf.v1';
-var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, cn: 1, ctab: 0, tj: 0, frame: 1, seenKey: 0, marks: [], hl: 0, font: 'hafs' };
+var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, cn: 1, ctab: 0, tj: 1, frame: 1, seenKey: 0, marks: [], hl: 0, font: 'hafs' };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {

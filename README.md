@@ -174,6 +174,20 @@ The tafsir and the translations live in a separate SQLite file, `mushaf.db`, nex
 `mushaf.html`. The Quran text, the tajweed map and the layout stay inside the HTML, so the
 reader works without the database; the database is what fills the ayah sheet.
 
+### Sources and coverage
+
+| entry in the app | ayahs | translator / edition | source |
+|---|---|---|---|
+| تفسير ميسر (ar) | 6,236 | Al-Muyassar tafsir, King Fahd Complex for the Printing of the Holy Quran | `hafsData v2-0` file |
+| 中文 (zh) | 6,236 | Chinese translation (Ma Jian) | the user's own file |
+| Kiswahili (sw) | 6,236 | Swahili, King Fahd Complex | user's file "ترجمات معاني القرآن - السواحلية", 1,568 pages |
+| Bahasa Indonesia (id) | 6,227 | Indonesian, King Fahd Complex | user's file "ترجمات معاني القرآن - الأندونيسية", 1,152 pages |
+| עברית (he) | 483 | Mousa Asaad Odeh, 2010, Ahmadiyya Muslim Community, Haifa - Al-Fatihah, Al-Baqarah and Al-Imran only | user's file "Holy-Quran-Hebrew-3-Surahs" |
+| 日本語 (ja) | 6,236 | Saeed Sato | QuranEnc edition `japanese_saeedsato` v1.0.13, matched against the user's scanned file page by page |
+
+The same references are shown inside the app: under the language row of the ayah sheet for the
+selected language, and in Settings -> Sources for all of them at once.
+
 Schema:
 
 ```sql

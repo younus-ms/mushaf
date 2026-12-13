@@ -108,13 +108,13 @@ python3 src/build.py          # writes dist/mushaf.html
 
 ## بناء تطبيق الأندرويد
 
-مشروع الأندرويد في `android/`، وهو WebView واحدة تحمّل `assets/index.html` بدون أي صلاحية شبكة. خطوات البناء في `android/build.sh` (يحتاج Android SDK build-tools وplatform 34 وJDK).
+مشروع الأندرويد في `android/`، وهو WebView واحدة تحمّل `assets/index.html` بدون أي صلاحية شبكة. خطوات البناء في `android/build.sh` (يحتاج Android SDK build-tools وplatform 34 وJDK). ملف مفتاح التوقيع ليس داخل المستودع، والسكربت يطلبه في المتغير `KS` مع كلمة السر في `KSPASS` ولا ينشئ مفتاحاً جديداً، حتى تُثبَّت النسخة الجديدة فوق النسخة المثبّتة على الجهاز.
 
 </div>
 
 ## Build the Android app
 
-The Android project in `android/` is a single WebView that loads `assets/index.html`, with no network permission. `android/build.sh` holds the build steps (needs Android SDK build-tools, platform 34 and a JDK).
+The Android project in `android/` is a single WebView that loads `assets/index.html`, with no network permission. `android/build.sh` holds the build steps (needs Android SDK build-tools, platform 34 and a JDK). The signing key is not in the repository: the script takes it in `KS` with its password in `KSPASS` and never creates a new one, so a new build installs over the copy already on the device.
 
 <div dir="rtl">
 

@@ -167,3 +167,33 @@ docs/screenshots/ screenshots used in this README
 ## Licence
 
 Code: MIT (see `LICENSE`). Font: SIL OFL 1.1. Quran text and tafsir: as published in the source workbooks above.
+
+## Translations database (`mushaf.db`)
+
+The tafsir and the translations live in a separate SQLite file, `mushaf.db`, next to
+`mushaf.html`. The Quran text, the tajweed map and the layout stay inside the HTML, so the
+reader works without the database; the database is what fills the ayah sheet.
+
+Schema:
+
+```sql
+CREATE TABLE texts (
+  sura INTEGER NOT NULL,   -- 1..114
+  aya  INTEGER NOT NULL,   -- 1..n within the sura
+  lang TEXT    NOT NULL,   -- 'ar' Al-Muyassar tafsir, 'zh' Chinese (Ma Jian), 'sw' Swahili (King Fahd Complex)
+  text TEXT    NOT NULL
+);
+CREATE INDEX idx_sura_aya ON texts (sura, aya);
+```
+
+Adding a language is one INSERT batch: the app lists whatever languages it finds in the file.
+
+Opening it:
+
+* **Android APK** - nothing to do, `mushaf.db` is bundled in the app assets.
+* **Browser, same folder** - run any static server in the folder and open the page through it:
+  `python3 -m http.server 8000` then `http://localhost:8000/mushaf.html`. This is the only way
+  the page may read the file by itself.
+* **Browser, double-clicked file (`file://`)** - browsers refuse to read a neighbouring file from
+  `file://`, so the ayah sheet shows a notice and a **Choose mushaf.db** button. Pick the file
+  once per session and everything works; the Quran pages never depend on it.

@@ -10,6 +10,7 @@ set -e
 cd "$(dirname "$0")"
 mkdir -p assets
 cp ../dist/mushaf.html assets/index.html      # the built single-file app
+cp ../dist/mushaf.db assets/mushaf.db         # tafsir + translations database
 
 rm -rf build && mkdir -p build/gen build/classes build/dex
 "$BT/aapt2" compile --dir res -o build/res.zip

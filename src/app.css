@@ -243,3 +243,22 @@ html[dir=ltr] #bPrev .ic,html[dir=ltr] #bNext .ic{transform:scaleX(-1)}
   .pfoot{height:20px;padding-bottom:6px}
   .tsr{font-size:15.5px}
 }
+
+/* ---------- ayah sheet: language selector ---------- */
+#shTabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+#shTabs button{
+  font:inherit;font-size:13px;line-height:1.2;padding:7px 13px;border-radius:9px;cursor:pointer;
+  border:1px solid var(--line);background:var(--soft);color:var(--ink);
+}
+#shTabs button.on{border-color:var(--gold2);box-shadow:inset 0 0 0 1px var(--gold2);font-weight:700}
+.tr{line-height:1.9;text-align:left;direction:ltr;unicode-bidi:isolate;font-size:17px}
+.tr.sw{font-family:"Noto Sans","Segoe UI",system-ui,-apple-system,sans-serif;letter-spacing:.1px}
+.tr.zh{font-family:"Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif}
+.dbnote{
+  margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  background:var(--soft);font-size:14px;line-height:1.7;color:var(--ink);
+}
+@media (max-width:520px){
+  #shTabs button{font-size:12px;padding:6px 10px}
+  .tr{line-height:1.8}
+}

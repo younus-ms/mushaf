@@ -46,6 +46,8 @@ var STR = {
     addedMark: 'تمت إضافة العلامة', removedMark: 'تمت إزالة العلامة', language: 'اللغة',
     night: 'الوضع الليلي', pageSize: 'حجم الصفحة', tafsirSize: 'حجم التفسير', close: 'إغلاق',
     sura: 'سورة', aya: 'آية', juz: 'الجزء', noTafsir: 'لا يوجد تفسير مسجّل لهذه الآية.',
+    dbMissing: 'قاعدة التراجم والتفسير غير محمّلة. ضع ملف mushaf.db في نفس مجلد هذا الملف ثم أعد الفتح، أو اختر الملف يدوياً.',
+    dbPick: 'اختيار ملف mushaf.db', dbOk: 'تم تحميل قاعدة التراجم', dbBad: 'تعذّر قراءة هذا الملف.',
     resumed: 'متابعة القراءة من صفحة', searchHint: 'البحث يعمل بدون تشكيل ولا همزات: اكتب «الرحمن» أو «القران».',
     markAya: 'علامة على هذه الآية', unmarkAya: 'إزالة العلامة', reading: 'المصحف', tapAya: 'اضغط أي آية لعرض تفسيرها', quranFont: 'خط المصحف',
     tafsirTab: 'التفسير الميسر', copy: 'نسخ', copied: 'تم النسخ', cnSize: 'حجم الصينية',
@@ -59,6 +61,8 @@ var STR = {
     addedMark: 'Bookmark added', removedMark: 'Bookmark removed', language: 'Language',
     night: 'Night mode', pageSize: 'Page size', tafsirSize: 'Tafsir size', close: 'Close',
     sura: 'Sura', aya: 'Ayah', juz: 'Juz', noTafsir: 'No tafsir recorded for this ayah.',
+    dbMissing: 'The tafsir and translations database is not loaded. Put mushaf.db in the same folder as this file and reopen, or choose the file manually.',
+    dbPick: 'Choose mushaf.db', dbOk: 'Database loaded', dbBad: 'Could not read that file.',
     resumed: 'Resumed at page', searchHint: 'Search ignores diacritics and hamza forms: try «الرحمن» or «القران».',
     markAya: 'Bookmark this ayah', unmarkAya: 'Remove bookmark', reading: 'Mushaf', tapAya: 'Tap any ayah to read its tafsir', quranFont: 'Quran font',
     tafsirTab: 'Tafsir', copy: 'Copy', copied: 'Copied', cnSize: 'Chinese size',
@@ -69,12 +73,12 @@ var STR = {
 function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
 
 var KEY = 'mushaf.v1';
-var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, cn: 1, ctab: 0, tj: 1, frame: 1, seenKey: 0, marks: [], hl: 0, font: 'hafs' };
+var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, cn: 1, ctab: 0, clang: 'ar', lfs: { zh: 1, sw: 1 }, tj: 1, frame: 1, seenKey: 0, marks: [], hl: 0, font: 'hafs' };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
     var o = JSON.parse(localStorage.getItem(KEY) || '{}');
-    ['p', 'lang', 'theme', 'zoom', 'tfs', 'cn', 'ctab', 'tj', 'frame', 'seenKey', 'marks', 'font'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
+    ['p', 'lang', 'theme', 'zoom', 'tfs', 'cn', 'ctab', 'clang', 'lfs', 'tj', 'frame', 'seenKey', 'marks', 'font'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
   } catch (e) {}
 }
 
@@ -429,48 +433,124 @@ function showSheet(title, html, opts) {
   $('#shSteps').style.display = opts.steps ? 'flex' : 'none';
   sheet.classList.add('show'); sheetOpen = true; scrim.classList.add('show');
 }
+function langFactor(c) { return c === 'ar' ? S.tfs : ((S.lfs && S.lfs[c]) || 1); }
+function setLangFactor(c, v) {
+  v = Math.min(2.2, Math.max(.7, +(+v).toFixed(2)));
+  if (c === 'ar') S.tfs = v; else { S.lfs = S.lfs || {}; S.lfs[c] = v; }
+}
 function sheetSize() {
-  var t = $('#tsrText'); if (t) t.style.fontSize = (16 * S.tfs) + 'px';
-  var c = $('#cnText'); if (c) c.style.fontSize = (17 * S.cn) + 'px';
+  var blocks = document.querySelectorAll('#shBody .tsr,#shBody .tr');
+  for (var i = 0; i < blocks.length; i++) {
+    var c = blocks[i].getAttribute('data-cl') || 'ar';
+    blocks[i].style.fontSize = ((c === 'ar' ? 16 : 17) * langFactor(c)) + 'px';
+  }
 }
 function hideSheet() { sheet.classList.remove('show'); sheetOpen = false; if (!drawer.classList.contains('show')) scrim.classList.remove('show'); }
 
+/* ---------- text database: tafsir and translations live in mushaf.db ---------- */
+var TX = null, TXLANGS = [], TXERR = '', lastAid = 0;
+var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili' };
+
+function txLoad(buf) {
+  var db = new MushafDB(buf), rows = db.rows('texts'), map = {}, langs = {}, i, r, k;
+  for (i = 0; i < rows.length; i++) {
+    r = rows[i];
+    k = r[0] + ':' + r[1];
+    (map[k] || (map[k] = {}))[r[2]] = r[3];
+    if (r[2] !== 'ar') langs[r[2]] = 1;
+  }
+  TX = map;
+  TXLANGS = Object.keys(langs).sort();
+  TXERR = '';
+}
+function txFetch() {
+  if (typeof fetch !== 'function') { TXERR = 'missing'; return; }
+  fetch('mushaf.db').then(function (r) {
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.arrayBuffer();
+  }).then(function (b) {
+    txLoad(b);
+    if (lastAid && sheet.classList.contains('show')) openTafsir(lastAid);
+  }).catch(function () { TXERR = 'missing'; });
+}
+function txPick() {
+  var inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.db,application/x-sqlite3,application/octet-stream';
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0];
+    if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      try { txLoad(fr.result); toast(T('dbOk')); if (lastAid) openTafsir(lastAid); }
+      catch (e) { toast(T('dbBad')); }
+    };
+    fr.readAsArrayBuffer(f);
+  };
+  inp.click();
+}
+function ayaTexts(a) {
+  var row = (TX && TX[a[0] + ':' + a[1]]) || {};
+  var out = [{ c: 'ar', label: LANGNAME.ar, text: row.ar || '' }];
+  for (var i = 0; i < TXLANGS.length; i++) {
+    var c = TXLANGS[i];
+    if (row[c]) out.push({ c: c, label: LANGNAME[c] || c.toUpperCase(), text: row[c] });
+  }
+  return out;
+}
+
 function openTafsir(aid) {
+  lastAid = aid;
   var a = AY[aid - 1];
   var ayaText = a[3].join(' ') + '۝' + ar(a[1]);
-  var cn = a[6] || '';
+  var langs = ayaTexts(a);
   var body = '<div class="tsr-aya">' + ayaText + '</div>';
-  if (cn) body += '<div class="shseg" id="shTabs"><button data-ct="0" class="on">' + T('tafsirTab') +
-    '</button><button data-ct="1">中文</button></div>';
-  body += '<div class="tsr" id="tsrText">' + (a[5] ? a[5] : '<i style="opacity:.7">' + T('noTafsir') + '</i>') + '</div>';
-  if (cn) body += '<div class="cn" id="cnText" style="display:none">' + cn + '</div>';
+  if (!TX) {
+    body += '<div class="dbnote" id="dbNote">' + T('dbMissing') +
+      '<div style="margin-top:10px"><button class="seg" id="shPick" style="padding:8px 14px;border-radius:9px">' + T('dbPick') + '</button></div></div>';
+  }
+  if (langs.length > 1) {
+    body += '<div class="shseg" id="shTabs">';
+    for (var li = 0; li < langs.length; li++) body += '<button type="button" data-cl="' + langs[li].c + '">' + langs[li].label + '</button>';
+    body += '</div>';
+  }
+  for (li = 0; li < langs.length; li++) {
+    var L = langs[li], cls = L.c === 'ar' ? 'tsr' : 'tr ' + L.c;
+    var txt = L.text ? L.text : '<i style="opacity:.7">' + (TX ? T('noTafsir') : '—') + '</i>';
+    body += '<div class="' + cls + '" data-cl="' + L.c + '">' + txt + '</div>';
+  }
   body += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
     '<button class="seg" id="tsrMark" style="padding:8px 14px;border-radius:9px">' +
     (hasMark(a[2], a[1]) ? T('unmarkAya') : T('markAya')) + '</button>' +
-    (cn ? '<button class="seg" id="cnCopy" style="padding:8px 14px;border-radius:9px">' + T('copy') + '</button>' : '') +
+    '<button class="seg" id="shCopy" style="padding:8px 14px;border-radius:9px">' + T('copy') + '</button>' +
     '</div>';
   showSheet(T('tafsir') + ' — ' + SUR[a[0] - 1][1] + ' · ' + T('aya') + ' ' + ui(a[1]) + ' · ' + T('page') + ' ' + ui(a[2]), body, { steps: true });
   sheetSize();
-  if (cn) {
-    var tabs = $('#shTabs'), btns = tabs.querySelectorAll('button');
-    var pick = function (k) {
-      S.ctab = k; save();
-      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', +btns[i].dataset.ct === k);
-      $('#tsrText').style.display = k ? 'none' : '';
-      $('#cnText').style.display = k ? '' : 'none';
-    };
-    for (var i = 0; i < btns.length; i++) btns[i].onclick = function () { pick(+this.dataset.ct); };
-    pick(S.ctab ? 1 : 0);
-    $('#cnCopy').onclick = function () {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cn);
-        else { var ta = document.createElement('textarea'); ta.value = cn; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
-      } catch (e) {
-        var ta2 = document.createElement('textarea'); ta2.value = cn; document.body.appendChild(ta2); ta2.select(); document.execCommand('copy'); document.body.removeChild(ta2);
-      }
-      toast(T('copied'));
-    };
-  }
+  var pick = function (code) {
+    S.clang = code; save();
+    var bs = document.querySelectorAll('#shTabs button'), i2;
+    for (i2 = 0; i2 < bs.length; i2++) bs[i2].classList.toggle('on', bs[i2].getAttribute('data-cl') === code);
+    var blocks = document.querySelectorAll('#shBody .tsr,#shBody .tr');
+    for (i2 = 0; i2 < blocks.length; i2++) blocks[i2].style.display = blocks[i2].getAttribute('data-cl') === code ? '' : 'none';
+  };
+  var bs2 = document.querySelectorAll('#shTabs button');
+  for (var bi = 0; bi < bs2.length; bi++) bs2[bi].onclick = function () { pick(this.getAttribute('data-cl')); };
+  var ok = false;
+  for (var qi = 0; qi < langs.length; qi++) if (langs[qi].c === S.clang) ok = true;
+  pick(ok ? S.clang : 'ar');
+  if ($('#shPick')) $('#shPick').onclick = txPick;
+  $('#shCopy').onclick = function () {
+    var t = '';
+    for (var i3 = 0; i3 < langs.length; i3++) if (langs[i3].c === S.clang) t = langs[i3].text;
+    if (!t) t = a[3].join(' ');
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t);
+      else { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+    } catch (e) {
+      var ta2 = document.createElement('textarea'); ta2.value = t; document.body.appendChild(ta2); ta2.select(); document.execCommand('copy'); document.body.removeChild(ta2);
+    }
+    toast(T('copied'));
+  };
   $('#tsrMark').onclick = function () {
     var on = toggleMark(a[2], a[1]);
     this.textContent = on ? T('unmarkAya') : T('markAya');
@@ -478,7 +558,7 @@ function openTafsir(aid) {
   };
   S.hl = aid; save();
   var el = linesEl.querySelector('.aya[data-a="' + aid + '"]');
-  if (el) { var p = linesEl.querySelectorAll('.aya.hl'); for (var i = 0; i < p.length; i++) p[i].classList.remove('hl'); el.classList.add('hl'); }
+  if (el) { var p = linesEl.querySelectorAll('.aya.hl'); for (var i4 = 0; i4 < p.length; i4++) p[i4].classList.remove('hl'); el.classList.add('hl'); }
 }
 
 var TJ_GROUPS = [
@@ -618,8 +698,8 @@ $$('.tab').forEach(function (t) {
 $('#dClose').onclick = closeDrawer;
 $('#shClose').onclick = hideSheet;
 scrim.onclick = function () { closeDrawer(); hideSheet(); };
-$('#shMinus').onclick = function () { if (S.ctab && $('#cnText')) S.cn = Math.max(.7, +(S.cn - .1).toFixed(2)); else S.tfs = Math.max(.7, +(S.tfs - .1).toFixed(2)); sheetSize(); save(); };
-$('#shPlus').onclick = function () { if (S.ctab && $('#cnText')) S.cn = Math.min(2.2, +(S.cn + .1).toFixed(2)); else S.tfs = Math.min(2.2, +(S.tfs + .1).toFixed(2)); sheetSize(); save(); };
+$('#shMinus').onclick = function () { setLangFactor(S.clang || 'ar', langFactor(S.clang || 'ar') - .1); sheetSize(); save(); };
+$('#shPlus').onclick = function () { setLangFactor(S.clang || 'ar', langFactor(S.clang || 'ar') + .1); sheetSize(); save(); };
 
 document.addEventListener('click', function (e) {
   var aya = e.target.closest ? e.target.closest('.aya') : null;
@@ -701,6 +781,7 @@ function boot() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {
     fit(linesEl.classList.contains('sparse'));
   });
+  txFetch();
   if (qp.t && hl) openTafsir(hl);
   else if (qp.panel === 'settings') openSettings();
   else if (qp.panel === 'key') openLegend(false);

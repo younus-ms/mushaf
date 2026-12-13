@@ -221,8 +221,8 @@ def build():
         s['ayas'] += 1
         jozz.setdefault(a['jz'], dict(n=a['jz'], p=a['p'], s=a['s'], a=a['a']))
         ayas_out.append([a['s'], a['a'], a['p'], a['words'], a['e'],
-                         taf.get((a['s'], a['a']), ''),
-                         cn.get('%d:%d' % (a['s'], a['a']), ''),
+                         '',
+                         '',
                          tj_by_word(tj.get('%d:%d' % (a['s'], a['a'])))])
 
     data = dict(
@@ -248,8 +248,9 @@ def build():
     tpl = open(D('src', 'index.html')).read()
     css = open(D('src', 'app.css')).read()
     app = open(D('src', 'app.js')).read()
+    sqljs = open(D('src', 'sqlite.js')).read()
     html = (tpl.replace('/*__CSS__*/', css)
-               .replace('/*__APP__*/', app)
+               .replace('/*__APP__*/', sqljs + '\n' + app)
                .replace('/*__FONTS__*/', faces)
                .replace('"__DATA__"', js))
     os.makedirs(D('dist'), exist_ok=True)

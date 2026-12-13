@@ -262,3 +262,4 @@ html[dir=ltr] #bPrev .ic,html[dir=ltr] #bNext .ic{transform:scaleX(-1)}
   #shTabs button{font-size:12px;padding:6px 10px}
   .tr{line-height:1.8}
 }
+.langnote{font-size:12.5px;line-height:1.6;color:var(--muted);margin:-4px 0 10px}

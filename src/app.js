@@ -46,6 +46,7 @@ var STR = {
     addedMark: 'تمت إضافة العلامة', removedMark: 'تمت إزالة العلامة', language: 'اللغة',
     night: 'الوضع الليلي', pageSize: 'حجم الصفحة', tafsirSize: 'حجم التفسير', close: 'إغلاق',
     sura: 'سورة', aya: 'آية', juz: 'الجزء', noTafsir: 'لا يوجد تفسير مسجّل لهذه الآية.',
+    notCovered: 'هذه الترجمة لا تغطي هذه السورة.',
     dbMissing: 'قاعدة التراجم والتفسير غير محمّلة. ضع ملف mushaf.db في نفس مجلد هذا الملف ثم أعد الفتح، أو اختر الملف يدوياً.',
     dbPick: 'اختيار ملف mushaf.db', dbOk: 'تم تحميل قاعدة التراجم', dbBad: 'تعذّر قراءة هذا الملف.',
     resumed: 'متابعة القراءة من صفحة', searchHint: 'البحث يعمل بدون تشكيل ولا همزات: اكتب «الرحمن» أو «القران».',
@@ -61,6 +62,7 @@ var STR = {
     addedMark: 'Bookmark added', removedMark: 'Bookmark removed', language: 'Language',
     night: 'Night mode', pageSize: 'Page size', tafsirSize: 'Tafsir size', close: 'Close',
     sura: 'Sura', aya: 'Ayah', juz: 'Juz', noTafsir: 'No tafsir recorded for this ayah.',
+    notCovered: 'This translation does not cover this sura.',
     dbMissing: 'The tafsir and translations database is not loaded. Put mushaf.db in the same folder as this file and reopen, or choose the file manually.',
     dbPick: 'Choose mushaf.db', dbOk: 'Database loaded', dbBad: 'Could not read that file.',
     resumed: 'Resumed at page', searchHint: 'Search ignores diacritics and hamza forms: try «الرحمن» or «القران».',
@@ -68,7 +70,7 @@ var STR = {
     tafsirTab: 'Tafsir', copy: 'Copy', copied: 'Copied', cnSize: 'Chinese size',
     tj: 'Tajweed', tjLegend: 'Tajweed colour legend', tjOn: 'Show tajweed colours', rule: 'Rule', frame: 'Page frame',
     keyIntro: 'Tajweed colours as in the printed key: red for madd, green for ghunnah, ikhfa, iqlab and idgham, blue for qalqalah, grey for what is not pronounced.',
-    about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), and Amiri Quran under the SIL OFL 1.1.' }
+    about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), Amiri Quran under the SIL OFL 1.1. Translations: Chinese (Ma Jian), Swahili (King Fahd Complex), Indonesian (King Fahd Complex), and Hebrew (Mousa Asaad Odeh, 2010, published by the Ahmadiyya Muslim Community, covering Al-Fatihah, Al-Baqarah and Al-Imran only).' }
 };
 function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
 
@@ -449,7 +451,9 @@ function hideSheet() { sheet.classList.remove('show'); sheetOpen = false; if (!d
 
 /* ---------- text database: tafsir and translations live in mushaf.db ---------- */
 var TX = null, TXLANGS = [], TXERR = '', lastAid = 0;
-var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia' };
+var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia', he: 'עברית — Al-Fatihah, Al-Baqarah, Al-Imran' };
+var LANGNOTE = { he: { ar: 'ترجمة موسى أسعد عودة، 2010 — تغطي الفاتحة والبقرة وآل عمران فقط.',
+                       en: 'Mousa Asaad Odeh, 2010 - covers Al-Fatihah, Al-Baqarah and Al-Imran only.' } };
 
 function txLoad(buf) {
   var db = new MushafDB(buf), rows = db.rows('texts'), map = {}, langs = {}, i, r, k;
@@ -494,7 +498,7 @@ function ayaTexts(a) {
   var out = [{ c: 'ar', label: LANGNAME.ar, text: row.ar || '' }];
   for (var i = 0; i < TXLANGS.length; i++) {
     var c = TXLANGS[i];
-    if (row[c]) out.push({ c: c, label: LANGNAME[c] || c.toUpperCase(), text: row[c] });
+    out.push({ c: c, label: LANGNAME[c] || c.toUpperCase(), text: row[c] || '' });
   }
   return out;
 }
@@ -514,9 +518,14 @@ function openTafsir(aid) {
     for (var li = 0; li < langs.length; li++) body += '<button type="button" data-cl="' + langs[li].c + '">' + langs[li].label + '</button>';
     body += '</div>';
   }
+  body += '<div id="shNote" class="langnote" style="display:none"></div>';
   for (li = 0; li < langs.length; li++) {
     var L = langs[li], cls = L.c === 'ar' ? 'tsr' : 'tr ' + L.c;
-    var txt = L.text ? L.text : '<i style="opacity:.7">' + (TX ? T('noTafsir') : '—') + '</i>';
+    var txt;
+    if (L.text) txt = L.text;
+    else if (!TX) txt = '<i style="opacity:.7">—</i>';
+    else if (LANGNOTE[L.c]) txt = '<i style="opacity:.75">' + T('notCovered') + ' ' + (LANGNOTE[L.c][S.lang] || LANGNOTE[L.c].en) + '</i>';
+    else txt = '<i style="opacity:.7">' + T('noTafsir') + '</i>';
     body += '<div class="' + cls + '" data-cl="' + L.c + '">' + txt + '</div>';
   }
   body += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
@@ -532,6 +541,12 @@ function openTafsir(aid) {
     for (i2 = 0; i2 < bs.length; i2++) bs[i2].classList.toggle('on', bs[i2].getAttribute('data-cl') === code);
     var blocks = document.querySelectorAll('#shBody .tsr,#shBody .tr');
     for (i2 = 0; i2 < blocks.length; i2++) blocks[i2].style.display = blocks[i2].getAttribute('data-cl') === code ? '' : 'none';
+    var note = $('#shNote');
+    if (note) {
+      var nt = LANGNOTE[code] ? (LANGNOTE[code][S.lang] || LANGNOTE[code].en) : '';
+      note.textContent = nt;
+      note.style.display = nt ? '' : 'none';
+    }
   };
   var bs2 = document.querySelectorAll('#shTabs button');
   for (var bi = 0; bi < bs2.length; bi++) bs2[bi].onclick = function () { pick(this.getAttribute('data-cl')); };

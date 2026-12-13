@@ -52,6 +52,16 @@ def read_hafs():
     return out
 
 
+def tj_by_word(spans):
+    """[[word, start, len, code], ...] -> {word: [[start, len, code], ...]} for the renderer."""
+    if not spans:
+        return None
+    out = {}
+    for w, s, l, c in spans:
+        out.setdefault(str(w), []).append([s, l, c])
+    return out
+
+
 def read_tafsir():
     wb = openpyxl.load_workbook(D('data', 'tafseerMouaser_v03.xlsx'), read_only=True)
     ws = wb[wb.sheetnames[0]]
@@ -170,6 +180,7 @@ def build():
     hafs = read_hafs()
     taf = read_tafsir()
     cn = json.load(open(D('data', 'cn-map.json'), encoding='utf-8'))
+    tj = json.load(open(D('data', 'tajweed-map.json'), encoding='utf-8'))
     missing = [a['id'] for a in hafs if (a['s'], a['a']) not in taf]
     if missing:
         print('WARN tafsir missing for %d ayas' % len(missing))
@@ -211,7 +222,8 @@ def build():
         jozz.setdefault(a['jz'], dict(n=a['jz'], p=a['p'], s=a['s'], a=a['a']))
         ayas_out.append([a['s'], a['a'], a['p'], a['words'], a['e'],
                          taf.get((a['s'], a['a']), ''),
-                         cn.get('%d:%d' % (a['s'], a['a']), '')])
+                         cn.get('%d:%d' % (a['s'], a['a']), ''),
+                         tj_by_word(tj.get('%d:%d' % (a['s'], a['a'])))])
 
     data = dict(
         meta=dict(pages=604, lines=15, ayas=len(hafs)),

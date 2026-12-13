@@ -3,7 +3,36 @@
 
 var AY = D.ayas, PG = D.pages, SUR = D.suras, JZ = D.jozz, PM = D.pmeta, PMAX = D.pmax, PN = D.pn;
 var AR = '٠١٢٣٤٥٦٧٨٩', PAGES = 604;
-var HR = 1.90;                     // Amiri Quran ink height / font-size (measured)
+var HR = 1.90;
+var FONTS = [
+  { id: 'hafs', fam: 'HafsV20', ar: 'عثماني حفص (مجمع الملك فهد)', en: 'Uthmanic Hafs (KFGQPC)' },
+  { id: 'tn1', fam: 'TN1', ar: 'عثمان طه ناسخ', en: 'Uthman Taha Naskh' },
+  { id: 'tn1b', fam: 'TN1B', ar: 'عثمان طه ناسخ عريض', en: 'Uthman Taha Naskh Bold' },
+  { id: 'amiri', fam: 'AmiriQuran', ar: 'أميري قرآن', en: 'Amiri Quran' }
+];
+var HRC = {};
+function fontById(id) {
+  for (var i = 0; i < FONTS.length; i++) if (FONTS[i].id === id) return FONTS[i];
+  return FONTS[0];
+}
+function curFont() { return fontById(S.font); }
+function applyFont() {
+  var f = curFont();
+  document.documentElement.style.setProperty('--quran-font', "'" + f.fam + "','AmiriQuran',serif");
+}
+function inkRatio(fam) {
+  if (HRC[fam]) return HRC[fam];
+  var r = 1.9;
+  try {
+    var c = document.createElement('canvas').getContext('2d');
+    c.font = '100px "' + fam + '"';
+    var m = c.measureText('صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ۝٧');
+    var v = (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) / 100;
+    if (v > 0.8 && v < 4) r = v;
+  } catch (e) {}
+  HRC[fam] = r * 1.03;
+  return HRC[fam];
+}                     // Amiri Quran ink height / font-size (measured)
 var $ = function (s) { return document.querySelector(s); };
 var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
 var ar = function (n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); };
@@ -18,7 +47,8 @@ var STR = {
     night: 'الوضع الليلي', pageSize: 'حجم الصفحة', tafsirSize: 'حجم التفسير', close: 'إغلاق',
     sura: 'سورة', aya: 'آية', juz: 'الجزء', noTafsir: 'لا يوجد تفسير مسجّل لهذه الآية.',
     resumed: 'متابعة القراءة من صفحة', searchHint: 'البحث يعمل بدون تشكيل ولا همزات: اكتب «الرحمن» أو «القران».',
-    markAya: 'علامة على هذه الآية', unmarkAya: 'إزالة العلامة', reading: 'المصحف', tapAya: 'اضغط أي آية لعرض تفسيرها' },
+    markAya: 'علامة على هذه الآية', unmarkAya: 'إزالة العلامة', reading: 'المصحف', tapAya: 'اضغط أي آية لعرض تفسيرها', quranFont: 'خط المصحف',
+    about: 'نص المصحف من ملف hafsData (6236 آية، 604 صفحات). التفسير الميسر من مجمع الملك فهد. الخطوط: عثماني حفص وعثمان طه من مجمع الملك فهد لطباعة المصحف الشريف (رخصة مجانية للاستخدام والتوزيع بدون تعديل)، وأميري قرآن برخصة OFL 1.1.' },
   en: { index: 'Index', suras: 'Suras', jozz: 'Juz', search: 'Search', marks: 'Bookmarks',
     settings: 'Settings', tafsir: 'Al-Muyassar Tafsir', page: 'Page', jump: 'Go to page',
     go: 'Go', ph: 'Type a word or part of an ayah…', none: 'No results', results: 'results',
@@ -27,17 +57,18 @@ var STR = {
     night: 'Night mode', pageSize: 'Page size', tafsirSize: 'Tafsir size', close: 'Close',
     sura: 'Sura', aya: 'Ayah', juz: 'Juz', noTafsir: 'No tafsir recorded for this ayah.',
     resumed: 'Resumed at page', searchHint: 'Search ignores diacritics and hamza forms: try «الرحمن» or «القران».',
-    markAya: 'Bookmark this ayah', unmarkAya: 'Remove bookmark', reading: 'Mushaf', tapAya: 'Tap any ayah to read its tafsir' }
+    markAya: 'Bookmark this ayah', unmarkAya: 'Remove bookmark', reading: 'Mushaf', tapAya: 'Tap any ayah to read its tafsir', quranFont: 'Quran font',
+    about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), and Amiri Quran under the SIL OFL 1.1.' }
 };
 function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
 
 var KEY = 'mushaf.v1';
-var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, marks: [], hl: 0 };
+var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, marks: [], hl: 0, font: 'hafs' };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
     var o = JSON.parse(localStorage.getItem(KEY) || '{}');
-    ['p', 'lang', 'theme', 'zoom', 'tfs', 'marks'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
+    ['p', 'lang', 'theme', 'zoom', 'tfs', 'marks', 'font'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
   } catch (e) {}
 }
 
@@ -159,7 +190,7 @@ function fit(sparse) {
   }
   // measure every line exactly, at a fixed reference size
   var probe = document.createElement('span');
-  probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;line-height:1;font-family:AmiriQuran,serif;font-size:100px';
+  probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;line-height:1;font-family:"' + curFont().fam + '",AmiriQuran,serif;font-size:100px';
   document.body.appendChild(probe);
   var w100 = [], mx = 0;
   for (i = 0; i < tis.length; i++) {
@@ -169,7 +200,8 @@ function fit(sparse) {
     w100.push(w); if (w > mx) mx = w;
   }
   document.body.removeChild(probe);
-  var f = mx > 0 ? Math.min(100 * iw * 0.985 / mx, rowH / HR) : rowH / HR * 0.5;
+  var hr = inkRatio(curFont().fam);
+  var f = mx > 0 ? Math.min(100 * iw * 0.985 / mx, rowH / hr) : rowH / hr * 0.5;
   f = Math.max(8, Math.round(f * 10) / 10);
   linesEl.style.fontSize = f + 'px';
   var lim = iw * (sparse ? 0.995 : 0.86);
@@ -337,7 +369,13 @@ function openSettings() {
     '<button data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">English</button></div></div>' +
     '<div class="setrow"><span class="lb">' + T('night') + '</span><button class="switch ' + (S.theme === 'night' ? 'on' : '') + '" id="swNight"></button></div>' +
     '<div class="setrow"><span class="lb">' + T('pageSize') + '</span><div class="step"><button id="zOut">−</button><span style="min-width:52px;text-align:center" id="zVal">' + ui(Math.round(S.zoom * 100)) + '٪</span><button id="zIn">+</button></div></div>' +
-    '<div class="setrow"><span class="lb">' + T('tafsirSize') + '</span><div class="step"><button id="tOut">−</button><span style="min-width:52px;text-align:center" id="tVal">' + ui(Math.round(S.tfs * 100)) + '٪</span><button id="tIn">+</button></div></div>';
+    '<div class="setrow"><span class="lb">' + T('tafsirSize') + '</span><div class="step"><button id="tOut">−</button><span style="min-width:52px;text-align:center" id="tVal">' + ui(Math.round(S.tfs * 100)) + '٪</span><button id="tIn">+</button></div></div>' +
+    '<div class="setrow" style="flex-wrap:wrap"><span class="lb">' + T('quranFont') + '</span>' +
+    '<select id="fSel" style="padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--page);max-width:100%">' +
+    FONTS.map(function (f) { return '<option value="' + f.id + '"' + (S.font === f.id ? ' selected' : '') + '>' + (S.lang === 'en' ? f.en : f.ar) + '</option>'; }).join('') +
+    '</select></div>' +
+    '<div class="fprev" id="fPrev" style="font-family:var(--quran-font);font-size:26px;line-height:2;text-align:center;padding:10px 4px 4px;color:var(--ink)">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ۝١</div>' +
+    '<div class="hint" style="border-top:1px solid var(--line);margin-top:8px;padding-top:10px">' + T('about') + '</div>';
   showSheet(T('settings'), body);
   $('#swNight').onclick = function () { S.theme = S.theme === 'night' ? 'light' : 'night'; applyTheme(); this.classList.toggle('on'); save(); };
   $$('[data-lang]').forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); $$('[data-lang]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
@@ -345,6 +383,11 @@ function openSettings() {
   $('#zOut').onclick = function () { S.zoom = Math.max(.6, +(S.zoom - .1).toFixed(2)); $('#zVal').textContent = ui(Math.round(S.zoom * 100)) + '٪'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
   $('#tIn').onclick = function () { S.tfs = Math.min(2.2, +(S.tfs + .1).toFixed(2)); $('#tVal').textContent = ui(Math.round(S.tfs * 100)) + '٪'; save(); };
   $('#tOut').onclick = function () { S.tfs = Math.max(.7, +(S.tfs - .1).toFixed(2)); $('#tVal').textContent = ui(Math.round(S.tfs * 100)) + '٪'; save(); };
+  $('#fSel').onchange = function () {
+    S.font = this.value; applyFont(); save();
+    render(S.p, S.hl);
+    var pv = $('#fPrev'); if (pv) pv.style.fontFamily = 'var(--quran-font)';
+  };
 }
 
 function openJump() {
@@ -466,6 +509,7 @@ function boot() {
   if (qp.theme === 'night' || qp.theme === 'light') S.theme = qp.theme;
   if (qp.lang === 'en' || qp.lang === 'ar') S.lang = qp.lang;
   if (qp.zoom) S.zoom = Math.min(2.6, Math.max(.6, parseFloat(qp.zoom) || 1));
+  if (qp.font) S.font = qp.font;
   var startPage = S.p || 1;
   if (qp.p) startPage = parseInt(qp.p, 10) || 1;
   if (qp.s) { var su = parseInt(qp.s, 10); if (su >= 1 && su <= 114) startPage = SUR[su - 1][3]; }
@@ -474,6 +518,7 @@ function boot() {
     for (var i = 0; i < AY.length; i++) if (AY[i][0] === +qp.s && AY[i][1] === +qp.a) { hl = i + 1; startPage = AY[i][2]; break; }
   }
   applyTheme();
+  applyFont();
   setLang(S.lang);
   render(startPage, hl);
   if (qp.t && hl) openTafsir(hl);

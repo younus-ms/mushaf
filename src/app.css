@@ -1,4 +1,5 @@
 :root{
+  --quran-font:'HafsV20','AmiriQuran',serif;
   --gold:#a9822f; --gold2:#d8bd82; --bg:#d9d1bf; --page:#fcf8ee; --ink:#191510; --muted:#7d7361;
   --chrome:#f7f2e7; --line:#e3d9c4; --accent:#0e3b2e; --on-accent:#f4f8f4; --soft:#efe8d8;
   --shadow:0 12px 34px rgba(62,46,18,.20), 0 2px 6px rgba(62,46,18,.10);
@@ -69,7 +70,7 @@ svg{display:block}
 .pfoot .pn::before{right:-14px}.pfoot .pn::after{left:-14px}
 #lines{
   flex:1 1 auto;display:grid;grid-template-rows:repeat(15,1fr);
-  padding:0 4.5%;margin:2px 0 0;min-height:0;font-family:'AmiriQuran',serif;
+  padding:0 4.5%;margin:2px 0 0;min-height:0;font-family:var(--quran-font);
   font-size:20px;line-height:1;color:var(--ink);
 }
 .li{display:flex;align-items:center;min-height:0;overflow:hidden}
@@ -93,7 +94,7 @@ svg{display:block}
   background:linear-gradient(180deg,rgba(216,189,130,.16),rgba(216,189,130,.04));
 }
 .li.basm{justify-content:center}
-.li.basm .bs{font-family:'AmiriQuran',serif;font-size:.92em;color:var(--ink);opacity:.95}
+.li.basm .bs{font-family:var(--quran-font);font-size:.92em;color:var(--ink);opacity:.95}
 
 /* ---------- drawer ---------- */
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
@@ -159,7 +160,7 @@ html[dir=rtl] .row .tx i{text-align:end}
 .sh h2{margin:0;font-size:14.5px;font-weight:600;flex:1;color:var(--gold)}
 .sb{overflow:auto;padding:14px 16px 22px}
 .tsr-aya{
-  font-family:'AmiriQuran',serif;font-size:1.15em;line-height:2;padding:8px 12px;margin:0 0 14px;
+  font-family:var(--quran-font);font-size:1.15em;line-height:2;padding:8px 12px;margin:0 0 14px;
   border-inline-start:3px solid var(--gold2);background:var(--soft);border-radius:0 8px 8px 0;
 }
 .tsr{font-size:16px;line-height:2.05;text-align:justify}

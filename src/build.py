@@ -223,14 +223,20 @@ def build():
     )
 
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-    font = base64.b64encode(open(D('fonts', 'AmiriQuran-Regular.ttf'), 'rb').read()).decode()
+    faces = []
+    for fam, fn in (('HafsV20', 'UthmanicHafsV20.ttf'), ('TN1', 'UthmanTN1.ttf'),
+                    ('TN1B', 'UthmanTN1B.ttf'), ('AmiriQuran', 'AmiriQuran-Regular.ttf')):
+        b = base64.b64encode(open(D('fonts', fn), 'rb').read()).decode()
+        faces.append("@font-face{font-family:'%s';src:url(data:font/ttf;base64,%s) format('truetype');"
+                     "font-weight:400;font-style:normal;font-display:block}" % (fam, b))
+    faces = '\n'.join(faces)
 
     tpl = open(D('src', 'index.html')).read()
     css = open(D('src', 'app.css')).read()
     app = open(D('src', 'app.js')).read()
     html = (tpl.replace('/*__CSS__*/', css)
                .replace('/*__APP__*/', app)
-               .replace('__FONT__', font)
+               .replace('/*__FONTS__*/', faces)
                .replace('"__DATA__"', js))
     os.makedirs(D('dist'), exist_ok=True)
     open(D('dist', 'mushaf.html'), 'w').write(html)

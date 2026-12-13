@@ -182,8 +182,7 @@ reader works without the database; the database is what fills the ayah sheet.
 | 中文 (zh) | 6,236 | Ma Jian (马坚 / Muhammad Makeen) - QuranEnc edition `chinese_makin` v1.0.2, updated 2022-09-07, developed under the Rowwad Translation Center | the user's own file; identical to that edition in 3,954 ayahs and in 4,292 once punctuation is ignored, minor wording variants elsewhere |
 | Kiswahili (sw) | 6,236 | Dr Abdalla Mohamed Abubakar and Sheikh Nassor Khamis Abdurahman - King Fahd Complex, Madinah | user's file "ترجمات معاني القرآن - السواحلية", 1,568 pages |
 | Bahasa Indonesia (id) | 6,227 | Ministry of Religious Affairs of the Republic of Indonesia - King Fahd Complex, Madinah | user's file "ترجمات معاني القرآن - الأندونيسية", 1,152 pages |
-| עברית (he) | 483 | Mousa Asaad Odeh, 2010, Ahmadiyya Muslim Community, Haifa - Al-Fatihah, Al-Baqarah and Al-Imran only | user's file "Holy-Quran-Hebrew-3-Surahs" |
-| עברית - دار السلام (he2) | 6,236 | Darussalam Association (جمعية دار السلام الدولية للنشر والتوزيع) | QuranEnc edition `hebrew_darussalam`, copied 13 December 2026; the source publishes no version number. Reproduced without modification, verse numbers included, with the publisher and QuranEnc.com credited |
+| עברית (he2) | 6,236 | Darussalam Association (جمعية دار السلام الدولية للنشر والتوزيع) | QuranEnc edition `hebrew_darussalam`, copied 13 December 2026; the source publishes no version number. Reproduced without modification, verse numbers included, with the publisher and QuranEnc.com credited |
 | 日本語 (ja) | 6,236 | Saeed Sato | QuranEnc edition `japanese_saeedsato` v1.0.13, matched against the user's scanned file page by page |
 
 The same references are shown inside the app: under the language row of the ayah sheet for the

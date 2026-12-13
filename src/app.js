@@ -47,7 +47,7 @@ var STR = {
     night: 'الوضع الليلي', pageSize: 'حجم الصفحة', tafsirSize: 'حجم التفسير', close: 'إغلاق',
     sura: 'سورة', aya: 'آية', juz: 'الجزء', noTafsir: 'لا يوجد تفسير مسجّل لهذه الآية.',
     notCovered: 'هذه الترجمة لا تغطي هذه السورة.',
-    sources: 'المصادر والمراجع', view: 'عرض', srcNote: 'كل ترجمة معروضة هنا مذكورة بمترجمها وناشرها ومصدرها. الترجمة العبرية الأولى تغطي ثلاث سور، والثانية كامل المصحف.',
+    sources: 'المصادر والمراجع', view: 'عرض', srcNote: 'كل ترجمة معروضة هنا مذكورة بمترجمها وناشرها ومصدرها.',
     dbMissing: 'قاعدة التراجم والتفسير غير محمّلة. ضع ملف mushaf.db في نفس مجلد هذا الملف ثم أعد الفتح، أو اختر الملف يدوياً.',
     dbPick: 'اختيار ملف mushaf.db', dbOk: 'تم تحميل قاعدة التراجم', dbBad: 'تعذّر قراءة هذا الملف.',
     resumed: 'متابعة القراءة من صفحة', searchHint: 'البحث يعمل بدون تشكيل ولا همزات: اكتب «الرحمن» أو «القران».',
@@ -64,7 +64,7 @@ var STR = {
     night: 'Night mode', pageSize: 'Page size', tafsirSize: 'Tafsir size', close: 'Close',
     sura: 'Sura', aya: 'Ayah', juz: 'Juz', noTafsir: 'No tafsir recorded for this ayah.',
     notCovered: 'This translation does not cover this sura.',
-    sources: 'Sources', view: 'View', srcNote: 'Every translation shown here is listed with its translator, publisher and source. The first Hebrew entry covers three suras; the second covers the whole Quran.',
+    sources: 'Sources', view: 'View', srcNote: 'Every translation shown here is listed with its translator, publisher and source.',
     dbMissing: 'The tafsir and translations database is not loaded. Put mushaf.db in the same folder as this file and reopen, or choose the file manually.',
     dbPick: 'Choose mushaf.db', dbOk: 'Database loaded', dbBad: 'Could not read that file.',
     resumed: 'Resumed at page', searchHint: 'Search ignores diacritics and hamza forms: try «الرحمن» or «القران».',
@@ -453,7 +453,7 @@ function hideSheet() { sheet.classList.remove('show'); sheetOpen = false; if (!d
 
 /* ---------- text database: tafsir and translations live in mushaf.db ---------- */
 var TX = null, TXLANGS = [], TXERR = '', lastAid = 0;
-var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia', he: 'עברית', ja: '日本語', he2: 'עברית — دار السلام' };
+var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia', ja: '日本語', he2: 'עברית' };
 /* every translation carries its reference: translator, publisher/edition and the exact source */
 var LANGNOTE = {
   ar: { ar: 'التفسير الميسر — إصدار مجمع الملك فهد لطباعة المصحف الشريف، مأخوذ من ملف hafsData v2-0.',
@@ -464,12 +464,10 @@ var LANGNOTE = {
         en: 'Swahili: Dr Abdalla Mohamed Abubakar and Sheikh Nassor Khamis Abdurahman - King Fahd Complex, Madinah, from his file "ترجمات معاني القرآن - السواحلية" (1,568 pages).' },
   id: { ar: 'الإندونيسية: وزارة الشؤون الدينية لجمهورية إندونيسيا — مجمع الملك فهد لطباعة المصحف الشريف، المدينة المنورة، من ملف «ترجمات معاني القرآن - الأندونيسية» (1152 صفحة).',
         en: 'Indonesian: Ministry of Religious Affairs of the Republic of Indonesia - King Fahd Complex, Madinah, from his file "ترجمات معاني القرآن - الأندونيسية" (1,152 pages).' },
-  he: { ar: 'العبرية: موسى أسعد عودة، 2010، الجماعة الإسلامية الأحمدية، حيفا — من ملفه «Holy-Quran-Hebrew-3-Surahs»، تغطي الفاتحة والبقرة وآل عمران فقط (483 آية).',
-        en: 'Hebrew: Mousa Asaad Odeh, 2010, Ahmadiyya Muslim Community, Haifa - from his file "Holy-Quran-Hebrew-3-Surahs", covering Al-Fatihah, Al-Baqarah and Al-Imran only (483 ayahs).' },
   ja: { ar: 'اليابانية: سعيد ساتو (Saeed Sato) — إصدار QuranEnc «japanese_saeedsato» v1.0.13، مطابق لملفه الممسوح صفحة بصفحة.',
         en: 'Japanese: Saeed Sato - QuranEnc edition "japanese_saeedsato" v1.0.13, matched against his scanned file page by page.' },
-  he2: { ar: 'العبرية الكاملة: دار السلام (Darussalam Association) — المصدر QuranEnc.com، إصدار hebrew_darussalam، النص منقول كما هو دون تعديل بتاريخ 13 ديسمبر 2026، ولا ينشر المصدر رقم إصدار لهذه الترجمة. أرقام الآيات في أول كل نص جزء من المنشور الأصلي.',
-         en: 'Full Hebrew: Darussalam Association - source QuranEnc.com, edition hebrew_darussalam, text copied unmodified on 13 December 2026; the source publishes no version number for this translation. The verse number at the start of each text is part of the published original.' },
+  he2: { ar: 'العبرية: دار السلام (Darussalam Association) — المصدر QuranEnc.com، إصدار hebrew_darussalam، النص منقول كما هو دون تعديل بتاريخ 13 ديسمبر 2026، ولا ينشر المصدر رقم إصدار لهذه الترجمة. أرقام الآيات في أول كل نص جزء من المنشور الأصلي.',
+         en: 'Hebrew: Darussalam Association - source QuranEnc.com, edition hebrew_darussalam, text copied unmodified on 13 December 2026; the source publishes no version number for this translation. The verse number at the start of each text is part of the published original.' },
 };
 
 function txLoad(buf) {
@@ -537,7 +535,7 @@ function openTafsir(aid) {
   }
   body += '<div id="shNote" class="langnote" style="display:none"></div>';
   for (li = 0; li < langs.length; li++) {
-    var L = langs[li], cls = L.c === 'ar' ? 'tsr' : 'tr ' + L.c, rtl = (L.c === 'he' || L.c === 'he2');
+    var L = langs[li], cls = L.c === 'ar' ? 'tsr' : 'tr ' + L.c, rtl = (L.c === 'he2');
     var txt;
     if (L.text) txt = L.text;
     else if (!TX) txt = '<i style="opacity:.7">—</i>';

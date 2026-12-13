@@ -449,7 +449,7 @@ function hideSheet() { sheet.classList.remove('show'); sheetOpen = false; if (!d
 
 /* ---------- text database: tafsir and translations live in mushaf.db ---------- */
 var TX = null, TXLANGS = [], TXERR = '', lastAid = 0;
-var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili' };
+var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia' };
 
 function txLoad(buf) {
   var db = new MushafDB(buf), rows = db.rows('texts'), map = {}, langs = {}, i, r, k;

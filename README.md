@@ -183,6 +183,7 @@ reader works without the database; the database is what fills the ayah sheet.
 | Kiswahili (sw) | 6,236 | Dr Abdalla Mohamed Abubakar and Sheikh Nassor Khamis Abdurahman - King Fahd Complex, Madinah | user's file "ترجمات معاني القرآن - السواحلية", 1,568 pages |
 | Bahasa Indonesia (id) | 6,227 | Ministry of Religious Affairs of the Republic of Indonesia - King Fahd Complex, Madinah | user's file "ترجمات معاني القرآن - الأندونيسية", 1,152 pages |
 | עברית (he2) | 6,236 | Darussalam Association (جمعية دار السلام الدولية للنشر والتوزيع) | QuranEnc edition `hebrew_darussalam`, copied 13 December 2026; the source publishes no version number. Reproduced without modification, verse numbers included, with the publisher and QuranEnc.com credited |
+| हिन्दी (hi) | 6,236 | Azizul Haq Al-Omari (عزيز الحق العمري) | QuranEnc edition `hindi_omari`, version `v1.1.5-csv.1` (last update 2025-08-05); the source names no separate publisher for this edition. Reproduced unmodified, with QuranEnc.com credited |
 | 日本語 (ja) | 6,236 | Saeed Sato | QuranEnc edition `japanese_saeedsato` v1.0.13, matched against the user's scanned file page by page |
 
 The same references are shown inside the app: under the language row of the ayah sheet for the

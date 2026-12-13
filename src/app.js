@@ -72,7 +72,7 @@ var STR = {
     tafsirTab: 'Tafsir', copy: 'Copy', copied: 'Copied', cnSize: 'Chinese size',
     tj: 'Tajweed', tjLegend: 'Tajweed colour legend', tjOn: 'Show tajweed colours', rule: 'Rule', frame: 'Page frame',
     keyIntro: 'Tajweed colours as in the printed key: red for madd, green for ghunnah, ikhfa, iqlab and idgham, blue for qalqalah, grey for what is not pronounced.',
-    about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), Amiri Quran under the SIL OFL 1.1. Translations: Chinese (Ma Jian), Swahili (King Fahd Complex), Indonesian (King Fahd Complex), Japanese (Saeed Sato) and Hebrew (Darussalam Association, QuranEnc.com edition hebrew_darussalam).' }
+    about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), Amiri Quran under the SIL OFL 1.1. Translations: Chinese (Ma Jian), Swahili (King Fahd Complex), Indonesian (King Fahd Complex), Japanese (Saeed Sato), Hebrew (Darussalam Association, QuranEnc.com edition hebrew_darussalam) and Hindi (Azizul Haq Al-Omari, QuranEnc.com edition hindi_omari).' }
 };
 function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
 
@@ -453,7 +453,7 @@ function hideSheet() { sheet.classList.remove('show'); sheetOpen = false; if (!d
 
 /* ---------- text database: tafsir and translations live in mushaf.db ---------- */
 var TX = null, TXLANGS = [], TXERR = '', lastAid = 0;
-var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia', ja: '日本語', he2: 'עברית' };
+var LANGNAME = { ar: 'تفسير ميسر', zh: '中文', sw: 'Kiswahili', id: 'Bahasa Indonesia', ja: '日本語', he2: 'עברית', hi: 'हिन्दी' };
 /* every translation carries its reference: translator, publisher/edition and the exact source */
 var LANGNOTE = {
   ar: { ar: 'التفسير الميسر — إصدار مجمع الملك فهد لطباعة المصحف الشريف، مأخوذ من ملف hafsData v2-0.',
@@ -468,6 +468,8 @@ var LANGNOTE = {
         en: 'Japanese: Saeed Sato - QuranEnc edition "japanese_saeedsato" v1.0.13, matched against his scanned file page by page.' },
   he2: { ar: 'العبرية: دار السلام (Darussalam Association) — المصدر QuranEnc.com، إصدار hebrew_darussalam، النص منقول كما هو دون تعديل بتاريخ 13 ديسمبر 2026، ولا ينشر المصدر رقم إصدار لهذه الترجمة. أرقام الآيات في أول كل نص جزء من المنشور الأصلي.',
          en: 'Hebrew: Darussalam Association - source QuranEnc.com, edition hebrew_darussalam, text copied unmodified on 13 December 2026; the source publishes no version number for this translation. The verse number at the start of each text is part of the published original.' },
+  hi: { ar: 'الهندية: عزيز الحق العمري (Azizul Haq Al-Omari) — المصدر QuranEnc.com، إصدار hindi_omari، رقم الإصدار v1.1.5-csv.1 (آخر تحديث 2025-08-05)، النص منقول كما هو دون تعديل أو حذف، ويغطي كامل المصحف (6236 آية). المصدر لا يذكر ناشراً منفصلاً لهذا الإصدار.',
+        en: 'Hindi: Azizul Haq Al-Omari - source QuranEnc.com, edition hindi_omari, version v1.1.5-csv.1 (last update 2025-08-05), text reproduced unmodified, covering the whole Quran (6,236 ayahs). The source names no separate publisher for this edition.' },
 };
 
 function txLoad(buf) {

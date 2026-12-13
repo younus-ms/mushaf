@@ -1,0 +1,147 @@
+<div dir="rtl">
+
+# المصحف
+
+</div>
+
+# Mushaf
+
+> **قارئ مصحف المدينة كامل، ٦٠٤ صفحة و١٥ سطراً، مع التفسير الميسر — يعمل بدون إنترنت.**
+>
+> A complete Madinah-mushaf reader, 604 pages with 15 lines each, with Al-Muyassar tafsir — works fully offline.
+
+<div dir="rtl">
+
+## عن المشروع
+
+برنامج مصحف يعرض صفحات المصحف كما هي في مصحف المدينة: ٦٠٤ صفحة، كل صفحة ١٥ سطراً، وكل آية موضوعة على سطرها الحقيقي، والسطور مضبوطة الطرفين. فيه فهرس ١١٤ سورة بالاسم العربي والإنجليزي، وفهرس الأجزاء الثلاثين، وانتقال مباشر إلى أي صفحة، وبحث في نص القرآن يعمل بدون تشكيل ولا همزات، والتفسير الميسر لكل آية بضغطة عليها، وعلامات مرجعية وحفظ لآخر صفحة قرأتها، وتكبير للصفحة، ووضع ليلي، وواجهة عربية RTL بالإنجليزية اختيارياً. موجّه للقارئ العادي اللي عايز مصحفاً كاملاً على الموبايل أو الكمبيوتر بدون إنترنت ولا حساب.
+
+</div>
+
+## About
+
+A mushaf app that renders the pages exactly as they are in the Madinah mushaf: 604 pages, 15 lines per page, every ayah placed on its real line, and each line justified. It has an index of all 114 suras in Arabic and English, the 30 juz index, direct page jump, text search that ignores diacritics and hamza forms, Al-Muyassar tafsir for any ayah you tap, bookmarks and last-read position, page zoom, night mode, and an Arabic RTL interface with an English option. Made for readers who want the whole mushaf on a phone or desktop with no internet and no account.
+
+<div dir="rtl">
+
+## لقطات من التطبيق
+
+</div>
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/01-page-fatiha.png" width="440" alt="Page 1, Al-Fatihah"><br><sub>صفحة ١ — الفاتحة في إطارها · Page 1, Al-Fatihah</sub></td>
+<td align="center"><img src="docs/screenshots/02-page-baqarah.png" width="440" alt="Page 3, Al-Baqarah"><br><sub>صفحة ٣ — ١٥ سطراً مضبوطة · Page 3, justified lines</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/03-sura-index.png" width="440" alt="Sura index"><br><sub>فهرس السور بالعربي والإنجليزي · Sura index</sub></td>
+<td align="center"><img src="docs/screenshots/04-search.png" width="440" alt="Search results"><br><sub>بحث بدون تشكيل · Search without diacritics</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/05-tafsir.png" width="440" alt="Al-Muyassar tafsir"><br><sub>التفسير الميسر لأي آية · Al-Muyassar tafsir</sub></td>
+<td align="center"><img src="docs/screenshots/06-night.png" width="440" alt="Night mode"><br><sub>الوضع الليلي · Night mode</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/screenshots/07-mobile.png" width="230" alt="Phone view"><br><sub>على الموبايل · Phone view</sub></td>
+<td align="center"><img src="docs/screenshots/08-settings.png" width="440" alt="Settings"><br><sub>الإعدادات: اللغة والوضع والتكبير · Settings</sub></td>
+</tr>
+</table>
+
+<div dir="rtl">
+
+## المزايا
+
+- ٦٠٤ صفحة بترتيب المصحف، ١٥ سطراً في كل صفحة، وكل آية على سطرها من بيانات المصحف
+- كل سطر مضبوط الطرفين، والسطور القصيرة في وسط الصفحة كما في المصحف المطبوع
+- علامة نهاية الآية (۝) بالأرقام العربية كما في النص الأصلي
+- فهرس ١١٤ سورة بالاسم العربي والإنجليزي ورقم الصفحة وعدد الآيات
+- فهرس الأجزاء الثلاثين، وانتقال مباشر لأي صفحة من ١ إلى ٦٠٤
+- التفسير الميسر لكل آية في لوحة سفلية بحجم خط مستقل
+- بحث في نص القرآن: يتجاهل التشكيل وصور الهمزة والألف، ويرتّب نتائج الكلمة الكاملة أولاً
+- علامات مرجعية للصفحات والآيات، وحفظ لآخر صفحة قرأتها تلقائياً
+- تكبير الصفحة، ووضع ليلي، وواجهة عربية أو إنجليزية
+- روابط مباشرة: `#p=42` لصفحة، `#s=2&a=255&t=1` لآية وتفسيرها، `#q=الرحمن` لبحث
+- يعمل بالكامل بدون إنترنت: ملف HTML واحد، أو تطبيق أندرويد بدون أي صلاحية شبكة
+
+</div>
+
+## Features
+
+- 604 pages in mushaf order, 15 lines per page, every ayah on the line the dataset assigns it
+- Lines justified to the full width; short lines centred as in the printed mushaf
+- Ayah-end rosette (۝) with Arabic-Indic numbers, kept from the source text
+- Index of all 114 suras with Arabic and English names, page and ayah count
+- The 30 juz index and direct jump to any page from 1 to 604
+- Al-Muyassar tafsir for any ayah in a bottom sheet with its own font size
+- Text search that ignores diacritics, hamza forms and alef variants, ranking whole-word hits first
+- Bookmarks for pages and ayahs, plus automatic last-read position
+- Page zoom, night mode, and an Arabic or English interface
+- Deep links: `#p=42` for a page, `#s=2&a=255&t=1` for an ayah and its tafsir, `#q=الرحمن` for a search
+- Fully offline: one HTML file, or an Android app that requests no network permission
+
+<div dir="rtl">
+
+## طريقة التشغيل
+
+النسخة الجاهزة ملف HTML واحد يُفتح في أي متصفح بدون إنترنت. وإذا حبيت تبنيها من المصدر:
+
+```bash
+pip install openpyxl
+python3 src/build.py          # ينتج dist/mushaf.html
+```
+
+</div>
+
+## How to run
+
+The ready build is a single HTML file that opens in any browser with no internet. To build it from source:
+
+```bash
+pip install openpyxl
+python3 src/build.py          # writes dist/mushaf.html
+```
+
+<div dir="rtl">
+
+## بناء تطبيق الأندرويد
+
+مشروع الأندرويد في `android/`، وهو WebView واحدة تحمّل `assets/index.html` بدون أي صلاحية شبكة. خطوات البناء في `android/build.sh` (يحتاج Android SDK build-tools وplatform 34 وJDK).
+
+</div>
+
+## Build the Android app
+
+The Android project in `android/` is a single WebView that loads `assets/index.html`, with no network permission. `android/build.sh` holds the build steps (needs Android SDK build-tools, platform 34 and a JDK).
+
+<div dir="rtl">
+
+## البيانات والخط
+
+- نص المصحف: ملف `hafsData_v2-0.xlsx` (ورقة HafsData_2.0) — ٦٢٣٦ آية بأعمدة الصفحة والجزء والسورة ورقم الآية وأول سطر وآخر سطر والنص العثماني والنص الإملائي.
+- التفسير: ملف `tafseerMouaser_v03.xlsx` — التفسير الميسر لكل آية، والصادر عن مجمع الملك فهد لطباعة المصحف الشريف.
+- الخط: **Amiri Quran** للمصمم خالد حسني ومشروع Amiri، برخصة SIL Open Font License 1.1 — نسخة الرخصة في `fonts/OFL.txt`. الخط مضمّن داخل الملف النهائي حتى يعمل بدون إنترنت.
+
+</div>
+
+## Data and font
+
+- Quran text: `hafsData_v2-0.xlsx` (sheet HafsData_2.0) — 6,236 ayahs with page, juz, sura, ayah number, first and last line, Uthmani text and plain spelling.
+- Tafsir: `tafseerMouaser_v03.xlsx` — Al-Muyassar tafsir for every ayah, published by the King Fahd Glorious Quran Printing Complex.
+- Font: **Amiri Quran** by Khaled Hosny and the Amiri project, under the SIL Open Font License 1.1 — the licence is in `fonts/OFL.txt`. The font is embedded in the final file so it works offline.
+
+## Project layout
+
+```
+src/build.py      builds the single-file app from the workbooks
+src/index.html    page shell (CSS and JS are inlined by build.py)
+src/app.css       styles, light and night themes
+src/app.js        reader logic: layout fit, search, tafsir, bookmarks
+data/             the two source workbooks and measured glyph widths
+fonts/            Amiri Quran + its OFL licence
+android/          WebView wrapper project and build.sh
+docs/screenshots/ screenshots used in this README
+```
+
+## Licence
+
+Code: MIT (see `LICENSE`). Font: SIL OFL 1.1. Quran text and tafsir: as published in the source workbooks above.

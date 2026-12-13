@@ -1,0 +1,488 @@
+(function () {
+'use strict';
+
+var AY = D.ayas, PG = D.pages, SUR = D.suras, JZ = D.jozz, PM = D.pmeta, PMAX = D.pmax, PN = D.pn;
+var AR = '٠١٢٣٤٥٦٧٨٩', PAGES = 604;
+var HR = 1.90;                     // Amiri Quran ink height / font-size (measured)
+var $ = function (s) { return document.querySelector(s); };
+var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var ar = function (n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); };
+var ui = function (n) { return S.lang === 'en' ? String(n) : ar(n); };
+
+var STR = {
+  ar: { index: 'الفهرس', suras: 'السور', jozz: 'الأجزاء', search: 'بحث', marks: 'العلامات',
+    settings: 'الإعدادات', tafsir: 'التفسير الميسر', page: 'صفحة', jump: 'انتقل إلى صفحة',
+    go: 'انتقال', ph: 'اكتب كلمة أو جزء آية…', none: 'لا توجد نتائج', results: 'نتيجة',
+    noMarks: 'لا علامات بعد. اضغط أيقونة العلامة لحفظ الصفحة الحالية.',
+    addedMark: 'تمت إضافة العلامة', removedMark: 'تمت إزالة العلامة', language: 'اللغة',
+    night: 'الوضع الليلي', pageSize: 'حجم الصفحة', tafsirSize: 'حجم التفسير', close: 'إغلاق',
+    sura: 'سورة', aya: 'آية', juz: 'الجزء', noTafsir: 'لا يوجد تفسير مسجّل لهذه الآية.',
+    resumed: 'متابعة القراءة من صفحة', searchHint: 'البحث يعمل بدون تشكيل ولا همزات: اكتب «الرحمن» أو «القران».',
+    markAya: 'علامة على هذه الآية', unmarkAya: 'إزالة العلامة', reading: 'المصحف', tapAya: 'اضغط أي آية لعرض تفسيرها' },
+  en: { index: 'Index', suras: 'Suras', jozz: 'Juz', search: 'Search', marks: 'Bookmarks',
+    settings: 'Settings', tafsir: 'Al-Muyassar Tafsir', page: 'Page', jump: 'Go to page',
+    go: 'Go', ph: 'Type a word or part of an ayah…', none: 'No results', results: 'results',
+    noMarks: 'No bookmarks yet. Use the bookmark icon to save the current page.',
+    addedMark: 'Bookmark added', removedMark: 'Bookmark removed', language: 'Language',
+    night: 'Night mode', pageSize: 'Page size', tafsirSize: 'Tafsir size', close: 'Close',
+    sura: 'Sura', aya: 'Ayah', juz: 'Juz', noTafsir: 'No tafsir recorded for this ayah.',
+    resumed: 'Resumed at page', searchHint: 'Search ignores diacritics and hamza forms: try «الرحمن» or «القران».',
+    markAya: 'Bookmark this ayah', unmarkAya: 'Remove bookmark', reading: 'Mushaf', tapAya: 'Tap any ayah to read its tafsir' }
+};
+function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
+
+var KEY = 'mushaf.v1';
+var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, marks: [], hl: 0 };
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function load() {
+  try {
+    var o = JSON.parse(localStorage.getItem(KEY) || '{}');
+    ['p', 'lang', 'theme', 'zoom', 'tfs', 'marks'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
+  } catch (e) {}
+}
+
+/* ---------------- text search ---------------- */
+var NORMED = null, NORMED2 = null;
+function normWithMap(s) {
+  var out = '', map = [];
+  for (var i = 0; i < s.length; i++) {
+    var c = s[i], code = s.charCodeAt(i);
+    if ((code >= 0x610 && code <= 0x61A) || (code >= 0x64B && code <= 0x65F) ||
+        code === 0x670 || (code >= 0x6D6 && code <= 0x6ED) || code === 0x640) continue;
+    if (code >= 0x671 && code <= 0x673) c = 'ا';
+    else if (code === 0x622 || code === 0x623 || code === 0x625) c = 'ا';
+    else if (code === 0x649) c = 'ي';
+    else if (code === 0x629) c = 'ه';
+    else if (code === 0x624) c = 'و';
+    else if (code === 0x626) c = 'ي';
+    var cc = c.charCodeAt(0);
+    if (cc >= 0x621 && cc <= 0x64A) { out += c; map.push(i); }
+    else if (out && out[out.length - 1] !== ' ') { out += ' '; map.push(i); }
+  }
+  return { n: out, map: map };
+}
+function norm(s) { return normWithMap(s).n.trim(); }
+function buildIndex() {
+  NORMED = new Array(AY.length);
+  for (var i = 0; i < AY.length; i++) NORMED[i] = norm(AY[i][4]);
+}
+function buildIndex2() {
+  NORMED2 = new Array(AY.length);
+  for (var i = 0; i < AY.length; i++) NORMED2[i] = NORMED[i].replace(/ا/g, '');
+}
+
+/* ---------------- page rendering ---------------- */
+var linesEl = $('#lines'), pageEl = $('#page'), stageEl = $('#stage');
+var curN = 15;
+
+function suraName(n) { return SUR[n - 1][1]; }
+function suraNameEn(n) { return SUR[n - 1][2]; }
+
+function slotHtml(slot) {
+  if (!slot) return null;
+  if (slot[0] === 't') {
+    var out = '';
+    for (var i = 0; i < slot[1].length; i++) {
+      var seg = slot[1][i], a = AY[seg[0] - 1];
+      var txt = a[3].slice(seg[1], seg[2]).join(' ');
+      if (seg[3]) txt += '۝' + ar(a[1]);
+      if (i) out += ' ';
+      out += '<span class="aya" data-a="' + seg[0] + '">' + txt + '</span>';
+    }
+    return { cls: 'li', inner: '<div class="ti">' + out + '</div>' };
+  }
+  if (slot[0] === 'h' || slot[0] === 'hb') {
+    var nm = (S.lang === 'en' ? 'Sūrat ' + suraNameEn(slot[1]) : 'سُورَةُ ' + suraName(slot[1]));
+    var band = '<div class="in"><span class="nm">' + nm + '</span></div>';
+    if (slot[0] === 'hb') band = '<div class="in"><span class="nm">' + nm + '</span><span style="font-size:.85em">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</span></div>';
+    return { cls: 'li band', inner: band };
+  }
+  if (slot[0] === 'b')
+    return { cls: 'li basm', inner: '<span class="bs">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</span>' };
+  return null;
+}
+
+function render(p, hl) {
+  p = Math.max(1, Math.min(PAGES, p | 0));
+  S.p = p; S.hl = hl || 0; save();
+  var slots = PG[p - 1], meta = PM[p - 1];
+  var firstT = 99, lastT = 0, i;
+  for (i = 0; i < 15; i++) if (slots[i] && slots[i][0] === 't') { if (i + 1 < firstT) firstT = i + 1; if (i + 1 > lastT) lastT = i + 1; }
+  var sparse = firstT > 1 && lastT < 15;
+
+  $('#phSura').textContent = (S.lang === 'en' ? suraNameEn(meta[0]) : suraName(meta[0]));
+  $('#phJozz').textContent = T('juz') + ' ' + ui(meta[1]);
+  $('#phPage').textContent = ar(p);
+
+  var html = '';
+  for (i = 0; i < 15; i++) {
+    var h = slotHtml(slots[i]);
+    html += h ? '<div class="' + h.cls + '">' + h.inner + '</div>' : '<div class="li"></div>';
+  }
+  var nslots = 0;
+  for (i = 0; i < 15; i++) if (slots[i]) nslots++;
+  curN = sparse ? nslots : 15;
+  linesEl.className = sparse ? 'sparse' : '';
+  linesEl.style.gridTemplateRows = sparse ? 'repeat(' + nslots + ',1fr)' : '';
+  linesEl.innerHTML = html;
+  if (S.hl) {
+    var el = linesEl.querySelector('.aya[data-a="' + S.hl + '"]');
+    if (el) el.classList.add('hl');
+  }
+  sizePage();
+  fit(sparse);
+  updateNav();
+  $('#bMark').classList.toggle('on', hasMark(p, 0));
+}
+
+function sizePage() {
+  var pad = window.innerWidth <= 520 ? 6 : 16;
+  var availH = window.innerHeight - $('#bar').offsetHeight - $('#nav').offsetHeight - pad * 2;
+  var availW = window.innerWidth - pad * 2;
+  var ph = availH, pw = ph * 17 / 24;
+  if (pw > availW) { pw = availW; ph = pw * 24 / 17; }
+  pw = Math.max(180, Math.floor(pw * S.zoom)); ph = Math.max(254, Math.floor(ph * S.zoom));
+  pageEl.style.width = pw + 'px'; pageEl.style.height = ph + 'px';
+}
+
+function fit(sparse) {
+  var cs = getComputedStyle(linesEl);
+  var iw = linesEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  var ih = linesEl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (!iw || !ih) return;
+  var n = Math.max(1, curN || 15);
+  var rowH = ih / n;
+  var rows = linesEl.children, tis = [], i, el;
+  for (i = 0; i < rows.length; i++) {
+    el = rows[i].firstElementChild;
+    tis.push(el && el.className.indexOf('ti') === 0 ? el : null);
+  }
+  // measure every line exactly, at a fixed reference size
+  var probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;left:-99999px;top:0;visibility:hidden;white-space:nowrap;line-height:1;font-family:AmiriQuran,serif;font-size:100px';
+  document.body.appendChild(probe);
+  var w100 = [], mx = 0;
+  for (i = 0; i < tis.length; i++) {
+    if (!tis[i]) { w100.push(0); continue; }
+    probe.textContent = tis[i].textContent;
+    var w = probe.getBoundingClientRect().width;
+    w100.push(w); if (w > mx) mx = w;
+  }
+  document.body.removeChild(probe);
+  var f = mx > 0 ? Math.min(100 * iw * 0.985 / mx, rowH / HR) : rowH / HR * 0.5;
+  f = Math.max(8, Math.round(f * 10) / 10);
+  linesEl.style.fontSize = f + 'px';
+  var lim = iw * (sparse ? 0.995 : 0.86);
+  for (i = 0; i < tis.length; i++) {
+    if (!tis[i]) continue;
+    tis[i].classList.toggle('ctr', w100[i] * f / 100 < lim);
+  }
+}
+
+function updateNav() {
+  $('#navTxt').textContent = T('page') + ' ' + ui(S.p) + ' / ' + ui(PAGES);
+  $('#bPrev').style.opacity = S.p > 1 ? 1 : .35;
+  $('#bNext').style.opacity = S.p < PAGES ? 1 : .35;
+}
+
+/* ---------------- bookmarks ---------------- */
+function hasMark(p, a) {
+  for (var i = 0; i < S.marks.length; i++) if (S.marks[i].p === p && (a ? S.marks[i].a === a : true)) return true;
+  return false;
+}
+function toggleMark(p, a) {
+  for (var i = 0; i < S.marks.length; i++) {
+    if (S.marks[i].p === p && S.marks[i].a === a) {
+      S.marks.splice(i, 1); save(); toast(T('removedMark')); return false;
+    }
+  }
+  S.marks.push({ p: p, s: a ? AY[a - 1][0] : 0, a: a || 0, t: Date.now() });
+  S.marks.sort(function (x, y) { return x.p - y.p; });
+  save(); toast(T('addedMark')); return true;
+}
+
+/* ---------------- drawer ---------------- */
+var drawer = $('#drawer'), scrim = $('#scrim');
+function openDrawer(tab) {
+  buildPane(tab || 'sura');
+  drawer.classList.add('show'); scrim.classList.add('show');
+}
+function closeDrawer() { drawer.classList.remove('show'); scrim.classList.remove('show'); }
+
+function buildPane(tab) {
+  var tabs = ['sura', 'jozz', 'search', 'marks'];
+  tabs.forEach(function (t) {
+    var el = $('#t' + t[0].toUpperCase() + t.slice(1));
+    if (el) { el.classList.toggle('on', t === tab); el.textContent = T(t === 'sura' ? 'suras' : t === 'jozz' ? 'jozz' : t === 'search' ? 'search' : 'marks'); }
+    var pane = $('#p' + t[0].toUpperCase() + t.slice(1));
+    if (pane) pane.classList.toggle('on', t === tab);
+  });
+  $('#dhTitle').textContent = T('index');
+  if (tab === 'sura') {
+    var h = '';
+    SUR.forEach(function (s) {
+      h += '<button class="row" data-p="' + s[3] + '"><span class="no">' + ui(s[0]) + '</span>' +
+        '<span class="tx"><b>' + s[1] + '</b><i>' + s[2] + '</i></span><span class="pg">' + ui(s[3]) + '</span></button>';
+    });
+    $('#pSura').innerHTML = h;
+  } else if (tab === 'jozz') {
+    var j = '';
+    JZ.forEach(function (z) {
+      j += '<button class="row" data-p="' + z[1] + '"><span class="no">' + ui(z[0]) + '</span>' +
+        '<span class="tx"><b>' + T('juz') + ' ' + ui(z[0]) + '</b><i>' + SUR[z[2] - 1][2] + ' ' + z[3] + '</i></span>' +
+        '<span class="pg">' + ui(z[1]) + '</span></button>';
+    });
+    $('#pJozz').innerHTML = j;
+  } else if (tab === 'marks') {
+    if (!S.marks.length) { $('#pMarks').innerHTML = '<div class="hint">' + T('noMarks') + '</div>'; }
+    else {
+      var m = '';
+      S.marks.forEach(function (k, i) {
+        var lab = k.a ? (SUR[k.s - 1][1] + ' · ' + T('aya') + ' ' + ui(k.a)) : T('page') + ' ' + ui(k.p);
+        m += '<div class="row"><button class="row" style="flex:1;padding:0" data-p="' + k.p + '" data-a="' + (k.a || 0) + '">' +
+          '<span class="no">' + ui(k.p) + '</span><span class="tx"><b>' + lab + '</b></span></button>' +
+          '<button class="btn" data-del="' + i + '" title="' + T('unmarkAya') + '"><svg class="ic"><use href="#i-x"/></svg></button></div>';
+      });
+      $('#pMarks').innerHTML = m;
+    }
+  } else if (tab === 'search') {
+    setTimeout(function () { $('#q').focus(); }, 60);
+  }
+}
+
+/* ---------------- search ---------------- */
+var searchTimer = 0;
+function doSearch(q) {
+  var nq = norm(q);
+  var box = $('#res');
+  if (nq.length < 2) { box.innerHTML = '<div class="hint">' + T('searchHint') + '</div>'; return; }
+  var toks = nq.split(' ').filter(Boolean);
+  var hits = searchIn(NORMED, toks);
+  if (!hits.length) {                       // fallback: ignore long alefs
+    if (!NORMED2) buildIndex2();
+    hits = searchIn(NORMED2, toks.map(function (t) { return t.replace(/ا/g, ''); }).filter(Boolean));
+  }
+  hits.sort(function (a, b) { return b[1] - a[1] || a[0] - b[0]; });
+  hits = hits.slice(0, 200);
+  var out = '';
+  for (var j = 0; j < hits.length; j++) {
+    var idx = hits[j][0], a = AY[idx], src = a[4], m = normWithMap(src);
+    var pos = m.n.indexOf(toks[0]);
+    var oi = pos >= 0 && m.map[pos] !== undefined ? m.map[pos] : 0;
+    var s0 = Math.max(0, oi - 40), s1 = Math.min(src.length, oi + 90);
+    var snip = (s0 > 0 ? '…' : '') + src.slice(s0, s1) + (s1 < src.length ? '…' : '');
+    var hl = snip;
+    toks.forEach(function (t) {
+      var re = new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
+      hl = hl.replace(re, function (x) { return '<mark>' + x + '</mark>'; });
+    });
+    out += '<div class="res" data-p="' + a[2] + '" data-a="' + (idx + 1) + '">' +
+      '<div class="t">' + hl + '</div><div class="m"><span>' + SUR[a[0] - 1][1] + ' · ' + T('aya') + ' ' + ui(a[1]) +
+      '</span><span>' + T('page') + ' ' + ui(a[2]) + '</span></div></div>';
+  }
+  box.innerHTML = hits.length ? out : '<div class="hint">' + T('none') + '</div>';
+}
+
+function searchIn(index, toks) {
+  var hits = [];
+  for (var i = 0; i < AY.length; i++) {
+    var n = ' ' + index[i], score = 0, ok = true;
+    for (var k = 0; k < toks.length; k++) {
+      var at = n.indexOf(' ' + toks[k]);
+      if (at < 0) { ok = false; break; }
+      var endp = at + 1 + toks[k].length;
+      score += (endp >= n.length || n[endp] === ' ') ? 2 : 1;
+    }
+    if (ok) hits.push([i, score]);
+    if (hits.length > 4000) break;
+  }
+  return hits;
+}
+
+/* ---------------- sheet ---------------- */
+var sheet = $('#sheet'), sheetOpen = false;
+function showSheet(title, html, opts) {
+  opts = opts || {};
+  $('#shTitle').textContent = title;
+  $('#shBody').innerHTML = html;
+  $('#shSteps').style.display = opts.steps ? 'flex' : 'none';
+  sheet.classList.add('show'); sheetOpen = true; scrim.classList.add('show');
+}
+function hideSheet() { sheet.classList.remove('show'); sheetOpen = false; if (!drawer.classList.contains('show')) scrim.classList.remove('show'); }
+
+function openTafsir(aid) {
+  var a = AY[aid - 1];
+  var ayaText = a[3].join(' ') + '۝' + ar(a[1]);
+  var body = '<div class="tsr-aya">' + ayaText + '</div>' +
+    '<div class="tsr" id="tsrText">' + (a[5] ? a[5] : '<i style="opacity:.7">' + T('noTafsir') + '</i>') + '</div>' +
+    '<div style="margin-top:16px;display:flex;gap:8px"><button class="seg" id="tsrMark" style="padding:8px 14px;border-radius:9px">' +
+    (hasMark(a[2], a[1]) ? T('unmarkAya') : T('markAya')) + '</button></div>';
+  showSheet(T('tafsir') + ' — ' + SUR[a[0] - 1][1] + ' · ' + T('aya') + ' ' + ui(a[1]) + ' · ' + T('page') + ' ' + ui(a[2]), body, { steps: true });
+  $('#tsrText').style.fontSize = (16 * S.tfs) + 'px';
+  $('#tsrMark').onclick = function () {
+    var on = toggleMark(a[2], a[1]);
+    this.textContent = on ? T('unmarkAya') : T('markAya');
+    $('#bMark').classList.toggle('on', hasMark(S.p, 0));
+  };
+  S.hl = aid; save();
+  var el = linesEl.querySelector('.aya[data-a="' + aid + '"]');
+  if (el) { var p = linesEl.querySelectorAll('.aya.hl'); for (var i = 0; i < p.length; i++) p[i].classList.remove('hl'); el.classList.add('hl'); }
+}
+
+function openSettings() {
+  var body = '<div class="setrow"><span class="lb">' + T('language') + '</span>' +
+    '<div class="seg"><button data-lang="ar" class="' + (S.lang === 'ar' ? 'on' : '') + '">العربية</button>' +
+    '<button data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">English</button></div></div>' +
+    '<div class="setrow"><span class="lb">' + T('night') + '</span><button class="switch ' + (S.theme === 'night' ? 'on' : '') + '" id="swNight"></button></div>' +
+    '<div class="setrow"><span class="lb">' + T('pageSize') + '</span><div class="step"><button id="zOut">−</button><span style="min-width:52px;text-align:center" id="zVal">' + Math.round(S.zoom * 100) + '%</span><button id="zIn">+</button></div></div>' +
+    '<div class="setrow"><span class="lb">' + T('tafsirSize') + '</span><div class="step"><button id="tOut">−</button><span style="min-width:52px;text-align:center" id="tVal">' + Math.round(S.tfs * 100) + '%</span><button id="tIn">+</button></div></div>';
+  showSheet(T('settings'), body);
+  $('#swNight').onclick = function () { S.theme = S.theme === 'night' ? 'light' : 'night'; applyTheme(); this.classList.toggle('on'); save(); };
+  $$('[data-lang]').forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); $$('[data-lang]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+  $('#zIn').onclick = function () { S.zoom = Math.min(2.6, +(S.zoom + .1).toFixed(2)); $('#zVal').textContent = Math.round(S.zoom * 100) + '%'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
+  $('#zOut').onclick = function () { S.zoom = Math.max(.6, +(S.zoom - .1).toFixed(2)); $('#zVal').textContent = Math.round(S.zoom * 100) + '%'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
+  $('#tIn').onclick = function () { S.tfs = Math.min(2.2, +(S.tfs + .1).toFixed(2)); $('#tVal').textContent = Math.round(S.tfs * 100) + '%'; save(); };
+  $('#tOut').onclick = function () { S.tfs = Math.max(.7, +(S.tfs - .1).toFixed(2)); $('#tVal').textContent = Math.round(S.tfs * 100) + '%'; save(); };
+}
+
+function openJump() {
+  var body = '<div class="setrow"><span class="lb">' + T('jump') + '</span>' +
+    '<input id="jIn" type="number" min="1" max="604" inputmode="numeric" style="width:96px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--page);text-align:center" value="' + S.p + '">' +
+    '<button class="seg" id="jGo" style="padding:8px 16px;border-radius:9px">' + T('go') + '</button></div>' +
+    '<div class="hint">' + T('page') + ' 1 – 604</div>';
+  showSheet(T('jump'), body);
+  var go = function () {
+    var v = parseInt($('#jIn').value, 10);
+    if (!v || v < 1 || v > PAGES) { $('#jIn').value = S.p; return; }
+    hideSheet(); render(v, 0); stageEl.scrollTop = 0;
+  };
+  $('#jGo').onclick = go;
+  $('#jIn').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  setTimeout(function () { $('#jIn').focus(); $('#jIn').select(); }, 80);
+}
+
+/* ---------------- misc ui ---------------- */
+var toastEl = $('#toast'), toastTimer = 0;
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1700);
+}
+function applyTheme() { document.documentElement.setAttribute('data-theme', S.theme); }
+function setLang(l) {
+  S.lang = l; save();
+  document.documentElement.lang = l === 'ar' ? 'ar' : 'en';
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  $('#brandAr').textContent = l === 'ar' ? 'المصحف' : 'Mushaf';
+  $('#brandEn').textContent = l === 'ar' ? 'Mushaf' : 'المصحف';
+  $('#q').placeholder = T('ph');
+  document.querySelectorAll('.tab').forEach(function (t) { t.textContent = T(t.dataset.pane === 'sura' ? 'suras' : t.dataset.pane === 'jozz' ? 'jozz' : t.dataset.pane === 'search' ? 'search' : 'marks'); });
+  $('#dhTitle').textContent = T('index');
+  render(S.p, S.hl);
+}
+
+/* ---------------- events ---------------- */
+$('#bIndex').onclick = function () { openDrawer('sura'); };
+$('#bSearch').onclick = function () { openDrawer('search'); };
+$('#bMark').onclick = function () { toggleMark(S.p, 0); this.classList.toggle('on', hasMark(S.p, 0)); buildPane('marks'); };
+$('#bTafsir').onclick = function () {
+  if (S.hl) return openTafsir(S.hl);
+  var el = linesEl.querySelector('.aya');
+  if (el) return openTafsir(+el.dataset.a);
+  toast(T('tapAya'));
+};
+$('#bGear').onclick = openSettings;
+$('#bPrev').onclick = function () { render(S.p - 1, 0); };
+$('#bNext').onclick = function () { render(S.p + 1, 0); };
+$('#bJump').onclick = openJump;
+$('#dClose').onclick = closeDrawer;
+$('#shClose').onclick = hideSheet;
+scrim.onclick = function () { closeDrawer(); hideSheet(); };
+$('#shMinus').onclick = function () { S.tfs = Math.max(.7, +(S.tfs - .1).toFixed(2)); var t = $('#tsrText'); if (t) t.style.fontSize = (16 * S.tfs) + 'px'; save(); };
+$('#shPlus').onclick = function () { S.tfs = Math.min(2.2, +(S.tfs + .1).toFixed(2)); var t = $('#tsrText'); if (t) t.style.fontSize = (16 * S.tfs) + 'px'; save(); };
+
+document.addEventListener('click', function (e) {
+  var aya = e.target.closest ? e.target.closest('.aya') : null;
+  if (aya && !e.target.closest('#drawer,#sheet')) { openTafsir(+aya.dataset.a); return; }
+  var row = e.target.closest ? e.target.closest('[data-p]') : null;
+  if (row) {
+    var p = +row.dataset.p, a = +(row.dataset.a || 0);
+    closeDrawer(); hideSheet(); render(p, a);
+    if (a) setTimeout(function () { var el = linesEl.querySelector('.aya[data-a="' + a + '"]'); if (el) el.scrollIntoView({ block: 'center' }); }, 30);
+    return;
+  }
+  var del = e.target.closest ? e.target.closest('[data-del]') : null;
+  if (del) { S.marks.splice(+del.dataset.del, 1); save(); buildPane('marks'); return; }
+});
+
+$('#q').addEventListener('input', function () {
+  var v = this.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(function () { doSearch(v); }, 160);
+});
+
+document.addEventListener('keydown', function (e) {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowLeft') { render(S.p + 1, 0); e.preventDefault(); }
+  else if (e.key === 'ArrowRight') { render(S.p - 1, 0); e.preventDefault(); }
+  else if (e.key === 'PageDown') { render(S.p + 1, 0); e.preventDefault(); }
+  else if (e.key === 'PageUp') { render(S.p - 1, 0); e.preventDefault(); }
+  else if (e.key === 'Escape') { closeDrawer(); hideSheet(); }
+  else if (e.key === 'Home') { render(1, 0); }
+  else if (e.key === 'End') { render(PAGES, 0); }
+});
+
+var tx0 = 0, ty0 = 0, tt0 = 0;
+stageEl.addEventListener('touchstart', function (e) {
+  if (e.touches.length !== 1) return;
+  tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; tt0 = Date.now();
+}, { passive: true });
+stageEl.addEventListener('touchend', function (e) {
+  if (!tx0 || Date.now() - tt0 > 700) { tx0 = 0; return; }
+  var dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0;
+  tx0 = 0;
+  if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+  if (dx > 0) render(S.p - 1, 0); else render(S.p + 1, 0);   // RTL: swipe right = previous
+}, { passive: true });
+
+var rz = 0;
+window.addEventListener('resize', function () {
+  clearTimeout(rz);
+  rz = setTimeout(function () { sizePage(); fit(linesEl.classList.contains('sparse')); }, 120);
+});
+
+/* ---------------- boot ---------------- */
+function boot() {
+  load();
+  applyTheme();
+  buildIndex();
+  var h = (location.hash || '').replace('#', '');
+  var qp = {}, hp = h.split('&');
+  hp.forEach(function (kv) { var x = kv.split('='); if (x[0]) qp[x[0]] = decodeURIComponent(x[1] || ''); });
+  if (qp.theme === 'night' || qp.theme === 'light') S.theme = qp.theme;
+  if (qp.lang === 'en' || qp.lang === 'ar') S.lang = qp.lang;
+  if (qp.zoom) S.zoom = Math.min(2.6, Math.max(.6, parseFloat(qp.zoom) || 1));
+  var startPage = S.p || 1;
+  if (qp.p) startPage = parseInt(qp.p, 10) || 1;
+  if (qp.s) { var su = parseInt(qp.s, 10); if (su >= 1 && su <= 114) startPage = SUR[su - 1][3]; }
+  var hl = 0;
+  if (qp.a && qp.s) {
+    for (var i = 0; i < AY.length; i++) if (AY[i][0] === +qp.s && AY[i][1] === +qp.a) { hl = i + 1; startPage = AY[i][2]; break; }
+  }
+  applyTheme();
+  setLang(S.lang);
+  render(startPage, hl);
+  if (qp.t && hl) openTafsir(hl);
+  else if (qp.panel === 'settings') openSettings();
+  else if (qp.panel) openDrawer(qp.panel);
+  else if (qp.q) { openDrawer('search'); $('#q').value = qp.q; doSearch(qp.q); }
+  else if (S.p > 1) toast(T('resumed') + ' ' + ui(S.p));
+}
+window.__back = function () {
+  if (sheet.classList.contains('show') || drawer.classList.contains('show')) {
+    closeDrawer(); hideSheet(); return true;
+  }
+  return false;
+};
+
+boot();
+})();

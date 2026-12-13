@@ -109,6 +109,16 @@ svg{display:block}
 .li.basm{justify-content:center}
 .li.basm .bs{font-family:var(--quran-font);font-size:.92em;color:var(--ink);opacity:.95}
 
+/* ayah sheet: tafsir / Chinese tabs */
+.shseg{display:flex;gap:6px;margin:12px 0 2px}
+.shseg button{flex:0 0 auto;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:var(--page);color:var(--muted);font-size:13.5px}
+.shseg button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.cn{direction:ltr;text-align:left;unicode-bidi:isolate;margin-top:10px;line-height:1.8;color:var(--ink);
+  font-family:'Noto Sans SC','Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei','Heiti SC',sans-serif;
+  font-size:17px;-webkit-user-select:text;user-select:text;white-space:normal;word-break:normal}
+.res.cnres .t{font-family:'Noto Sans SC','Source Han Sans SC','Noto Sans CJK SC','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  direction:ltr;text-align:left;unicode-bidi:isolate;line-height:1.75}
+
 /* ---------- drawer ---------- */
 #scrim{position:fixed;inset:0;background:rgba(0,0,0,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
 #scrim.show{opacity:1;pointer-events:auto}

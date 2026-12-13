@@ -60,6 +60,7 @@ A mushaf app that renders the pages exactly as they are in the Madinah mushaf: 6
 - فهرس ١١٤ سورة بالاسم العربي والإنجليزي ورقم الصفحة وعدد الآيات
 - فهرس الأجزاء الثلاثين، وانتقال مباشر لأي صفحة من ١ إلى ٦٠٤
 - التفسير الميسر لكل آية في لوحة سفلية بحجم خط مستقل
+- الترجمة الصينية لمعاني القرآن (محمد مكين، 马坚، طبعة مجمع الملك فهد) لكل آية في نفس اللوحة على تبويب مستقل (التفسير الميسر / 中文)، بخط صيني مناسب وحجم مستقل واتجاه LTR، قابلة للنسخ، ويعمل البحث بالصينية
 - بحث في نص القرآن: يتجاهل التشكيل وصور الهمزة والألف، ويرتّب نتائج الكلمة الكاملة أولاً
 - علامات مرجعية للصفحات والآيات، وحفظ لآخر صفحة قرأتها تلقائياً
 - تكبير الصفحة، ووضع ليلي، وواجهة عربية أو إنجليزية
@@ -76,6 +77,7 @@ A mushaf app that renders the pages exactly as they are in the Madinah mushaf: 6
 - Index of all 114 suras with Arabic and English names, page and ayah count
 - The 30 juz index and direct jump to any page from 1 to 604
 - Al-Muyassar tafsir for any ayah in a bottom sheet with its own font size
+- Chinese translation of the meanings (Ma Jian 马坚, KFGQPC edition) for every ayah on its own tab in the same sheet (التفسير الميسر / 中文), LTR with a CJK font stack and its own size, copyable, and searchable with a Chinese phrase
 - Text search that ignores diacritics, hamza forms and alef variants, ranking whole-word hits first
 - Bookmarks for pages and ayahs, plus automatic last-read position
 - Page zoom, night mode, and an Arabic or English interface
@@ -122,6 +124,7 @@ The Android project in `android/` is a single WebView that loads `assets/index.h
 
 - نص المصحف: ملف `hafsData_v2-0.xlsx` (ورقة HafsData_2.0) — ٦٢٣٦ آية بأعمدة الصفحة والجزء والسورة ورقم الآية وأول سطر وآخر سطر والنص العثماني والنص الإملائي.
 - التفسير: ملف `tafseerMouaser_v03.xlsx` — التفسير الميسر لكل آية، والصادر عن مجمع الملك فهد لطباعة المصحف الشريف.
+- الترجمة الصينية: ملف `data/cn-map.json` مستخرج من نسخة مجمع الملك فهد لطباعة المصحف الشريف «ترجمة معاني القرآن الكريم إلى اللغة الصينية» بترجمة الشيخ محمد مكين (马坚)، ٤٦٣ صفحة، من طبقة النص داخل الـ PDF وليس بالتصوير. السكربت `build/extract_cn.py` يقسّم الآيات على أرقامها `[1] [2] …` ويطابقها مع سورة:آية في hafsData: ٦٢٣٦ آية من ٦٢٣٦، بلا آية ناقصة وبلا تكرار. البسملة المستقلة قبل كل سورة أُسقطت، وبسملة الفاتحة بقيت لأنها الآية الأولى فيها.
 - الخطوط: أربعة خطوط مضمّنة داخل الملف النهائي حتى يعمل بدون إنترنت، ويُختار بينها من الإعدادات:
   - **عثماني حفص (مجمع الملك فهد)** `fonts/UthmanicHafsV20.ttf` — الافتراضي، وهو الوحيد الذي يرسم كل محارف نص الآيات في البيانات (٨١ محرفاً مختلفاً، صفر ناقص).
   - **عثمان طه ناسخ** `fonts/UthmanTN1.ttf` و**عثمان طه ناسخ عريض** `fonts/UthmanTN1B.ttf` — يحتاجان ٢٣ محرفاً غير موجودين في الخط (علامات وقف وألف خنجرية)، فتُرسم من الخط الاحتياطي.
@@ -135,6 +138,7 @@ The Android project in `android/` is a single WebView that loads `assets/index.h
 
 - Quran text: `hafsData_v2-0.xlsx` (sheet HafsData_2.0) — 6,236 ayahs with page, juz, sura, ayah number, first and last line, Uthmani text and plain spelling.
 - Tafsir: `tafseerMouaser_v03.xlsx` — Al-Muyassar tafsir for every ayah, published by the King Fahd Glorious Quran Printing Complex.
+- Chinese translation: `data/cn-map.json`, extracted from the King Fahd Glorious Quran Printing Complex edition of the Chinese translation of the meanings by Sheikh Ma Jian (马坚), 463 pages, from the PDF text layer rather than from images. `build/extract_cn.py` splits the text on the ayah markers `[1] [2] …` and maps it to sura:ayah in hafsData: 6,236 of 6,236 ayahs, none missing, none duplicated. The stand-alone basmala before each sura was dropped; Al-Fatihah keeps its basmala because there it is ayah 1.
 - Fonts: four fonts embedded in the final file so it works offline, chosen in the settings:
   - **Uthmanic Hafs (KFGQPC)** `fonts/UthmanicHafsV20.ttf` — the default, and the only one that draws every character of the ayah text in the dataset (81 distinct characters, zero missing).
   - **Uthman Taha Naskh** `fonts/UthmanTN1.ttf` and **Uthman Taha Naskh Bold** `fonts/UthmanTN1B.ttf` — each missing 23 characters (waqf marks and superscript alef), which fall back to the next font in the stack.

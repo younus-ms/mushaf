@@ -48,6 +48,7 @@ var STR = {
     sura: 'سورة', aya: 'آية', juz: 'الجزء', noTafsir: 'لا يوجد تفسير مسجّل لهذه الآية.',
     resumed: 'متابعة القراءة من صفحة', searchHint: 'البحث يعمل بدون تشكيل ولا همزات: اكتب «الرحمن» أو «القران».',
     markAya: 'علامة على هذه الآية', unmarkAya: 'إزالة العلامة', reading: 'المصحف', tapAya: 'اضغط أي آية لعرض تفسيرها', quranFont: 'خط المصحف',
+    tafsirTab: 'التفسير الميسر', copy: 'نسخ', copied: 'تم النسخ', cnSize: 'حجم الصينية',
     about: 'نص المصحف من ملف hafsData (6236 آية، 604 صفحات). التفسير الميسر من مجمع الملك فهد. الخطوط: عثماني حفص وعثمان طه من مجمع الملك فهد لطباعة المصحف الشريف (رخصة مجانية للاستخدام والتوزيع بدون تعديل)، وأميري قرآن برخصة OFL 1.1.' },
   en: { index: 'Index', suras: 'Suras', jozz: 'Juz', search: 'Search', marks: 'Bookmarks',
     settings: 'Settings', tafsir: 'Al-Muyassar Tafsir', page: 'Page', jump: 'Go to page',
@@ -58,17 +59,18 @@ var STR = {
     sura: 'Sura', aya: 'Ayah', juz: 'Juz', noTafsir: 'No tafsir recorded for this ayah.',
     resumed: 'Resumed at page', searchHint: 'Search ignores diacritics and hamza forms: try «الرحمن» or «القران».',
     markAya: 'Bookmark this ayah', unmarkAya: 'Remove bookmark', reading: 'Mushaf', tapAya: 'Tap any ayah to read its tafsir', quranFont: 'Quran font',
+    tafsirTab: 'Tafsir', copy: 'Copy', copied: 'Copied', cnSize: 'Chinese size',
     about: 'Quran text from hafsData (6,236 ayahs, 604 pages). Al-Muyassar tafsir by KFGQPC. Fonts: Uthmanic Hafs and Uthman Taha Naskh by the King Fahd Glorious Quran Printing Complex (free to use and distribute, no modification), and Amiri Quran under the SIL OFL 1.1.' }
 };
 function T(k) { return (STR[S.lang] && STR[S.lang][k]) || STR.ar[k] || k; }
 
 var KEY = 'mushaf.v1';
-var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, marks: [], hl: 0, font: 'hafs' };
+var S = { p: 1, lang: 'ar', theme: 'light', zoom: 1, tfs: 1, cn: 1, ctab: 0, marks: [], hl: 0, font: 'hafs' };
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function load() {
   try {
     var o = JSON.parse(localStorage.getItem(KEY) || '{}');
-    ['p', 'lang', 'theme', 'zoom', 'tfs', 'marks', 'font'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
+    ['p', 'lang', 'theme', 'zoom', 'tfs', 'cn', 'ctab', 'marks', 'font'].forEach(function (k) { if (o[k] !== undefined) S[k] = o[k]; });
   } catch (e) {}
 }
 
@@ -295,8 +297,9 @@ function buildPane(tab) {
 /* ---------------- search ---------------- */
 var searchTimer = 0;
 function doSearch(q) {
-  var nq = norm(q);
   var box = $('#res');
+  if (/[\u3400-\u9fff]/.test(q)) return doSearchCn(q.trim(), box);
+  var nq = norm(q);
   if (nq.length < 2) { box.innerHTML = '<div class="hint">' + T('searchHint') + '</div>'; return; }
   var toks = nq.split(' ').filter(Boolean);
   var hits = searchIn(NORMED, toks);
@@ -325,6 +328,27 @@ function doSearch(q) {
   box.innerHTML = hits.length ? out : '<div class="hint">' + T('none') + '</div>';
 }
 
+function doSearchCn(q, box) {
+  if (!q.length) { box.innerHTML = '<div class="hint">' + T('searchHint') + '</div>'; return; }
+  var out = '', n = 0;
+  for (var i = 0; i < AY.length; i++) {
+    var t = AY[i][6];
+    if (!t) continue;
+    var at = t.indexOf(q);
+    if (at < 0) continue;
+    n++;
+    var s0 = Math.max(0, at - 16), s1 = Math.min(t.length, at + q.length + 30);
+    var snip = (s0 > 0 ? '…' : '') + t.slice(s0, s1) + (s1 < t.length ? '…' : '');
+    var hl = snip.split(q).join('<mark>' + q + '</mark>');
+    var a = AY[i];
+    out += '<div class="res cnres" data-p="' + a[2] + '" data-a="' + (i + 1) + '">' +
+      '<div class="t">' + hl + '</div><div class="m"><span>' + SUR[a[0] - 1][1] + ' · ' + T('aya') + ' ' + ui(a[1]) +
+      '</span><span>' + T('page') + ' ' + ui(a[2]) + '</span></div></div>';
+    if (n >= 200) break;
+  }
+  box.innerHTML = n ? out : '<div class="hint">' + T('none') + '</div>';
+}
+
 function searchIn(index, toks) {
   var hits = [];
   for (var i = 0; i < AY.length; i++) {
@@ -350,17 +374,48 @@ function showSheet(title, html, opts) {
   $('#shSteps').style.display = opts.steps ? 'flex' : 'none';
   sheet.classList.add('show'); sheetOpen = true; scrim.classList.add('show');
 }
+function sheetSize() {
+  var t = $('#tsrText'); if (t) t.style.fontSize = (16 * S.tfs) + 'px';
+  var c = $('#cnText'); if (c) c.style.fontSize = (17 * S.cn) + 'px';
+}
 function hideSheet() { sheet.classList.remove('show'); sheetOpen = false; if (!drawer.classList.contains('show')) scrim.classList.remove('show'); }
 
 function openTafsir(aid) {
   var a = AY[aid - 1];
   var ayaText = a[3].join(' ') + '۝' + ar(a[1]);
-  var body = '<div class="tsr-aya">' + ayaText + '</div>' +
-    '<div class="tsr" id="tsrText">' + (a[5] ? a[5] : '<i style="opacity:.7">' + T('noTafsir') + '</i>') + '</div>' +
-    '<div style="margin-top:16px;display:flex;gap:8px"><button class="seg" id="tsrMark" style="padding:8px 14px;border-radius:9px">' +
-    (hasMark(a[2], a[1]) ? T('unmarkAya') : T('markAya')) + '</button></div>';
+  var cn = a[6] || '';
+  var body = '<div class="tsr-aya">' + ayaText + '</div>';
+  if (cn) body += '<div class="shseg" id="shTabs"><button data-ct="0" class="on">' + T('tafsirTab') +
+    '</button><button data-ct="1">中文</button></div>';
+  body += '<div class="tsr" id="tsrText">' + (a[5] ? a[5] : '<i style="opacity:.7">' + T('noTafsir') + '</i>') + '</div>';
+  if (cn) body += '<div class="cn" id="cnText" style="display:none">' + cn + '</div>';
+  body += '<div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">' +
+    '<button class="seg" id="tsrMark" style="padding:8px 14px;border-radius:9px">' +
+    (hasMark(a[2], a[1]) ? T('unmarkAya') : T('markAya')) + '</button>' +
+    (cn ? '<button class="seg" id="cnCopy" style="padding:8px 14px;border-radius:9px">' + T('copy') + '</button>' : '') +
+    '</div>';
   showSheet(T('tafsir') + ' — ' + SUR[a[0] - 1][1] + ' · ' + T('aya') + ' ' + ui(a[1]) + ' · ' + T('page') + ' ' + ui(a[2]), body, { steps: true });
-  $('#tsrText').style.fontSize = (16 * S.tfs) + 'px';
+  sheetSize();
+  if (cn) {
+    var tabs = $('#shTabs'), btns = tabs.querySelectorAll('button');
+    var pick = function (k) {
+      S.ctab = k; save();
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', +btns[i].dataset.ct === k);
+      $('#tsrText').style.display = k ? 'none' : '';
+      $('#cnText').style.display = k ? '' : 'none';
+    };
+    for (var i = 0; i < btns.length; i++) btns[i].onclick = function () { pick(+this.dataset.ct); };
+    pick(S.ctab ? 1 : 0);
+    $('#cnCopy').onclick = function () {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(cn);
+        else { var ta = document.createElement('textarea'); ta.value = cn; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); }
+      } catch (e) {
+        var ta2 = document.createElement('textarea'); ta2.value = cn; document.body.appendChild(ta2); ta2.select(); document.execCommand('copy'); document.body.removeChild(ta2);
+      }
+      toast(T('copied'));
+    };
+  }
   $('#tsrMark').onclick = function () {
     var on = toggleMark(a[2], a[1]);
     this.textContent = on ? T('unmarkAya') : T('markAya');
@@ -453,8 +508,8 @@ $$('.tab').forEach(function (t) {
 $('#dClose').onclick = closeDrawer;
 $('#shClose').onclick = hideSheet;
 scrim.onclick = function () { closeDrawer(); hideSheet(); };
-$('#shMinus').onclick = function () { S.tfs = Math.max(.7, +(S.tfs - .1).toFixed(2)); var t = $('#tsrText'); if (t) t.style.fontSize = (16 * S.tfs) + 'px'; save(); };
-$('#shPlus').onclick = function () { S.tfs = Math.min(2.2, +(S.tfs + .1).toFixed(2)); var t = $('#tsrText'); if (t) t.style.fontSize = (16 * S.tfs) + 'px'; save(); };
+$('#shMinus').onclick = function () { if (S.ctab && $('#cnText')) S.cn = Math.max(.7, +(S.cn - .1).toFixed(2)); else S.tfs = Math.max(.7, +(S.tfs - .1).toFixed(2)); sheetSize(); save(); };
+$('#shPlus').onclick = function () { if (S.ctab && $('#cnText')) S.cn = Math.min(2.2, +(S.cn + .1).toFixed(2)); else S.tfs = Math.min(2.2, +(S.tfs + .1).toFixed(2)); sheetSize(); save(); };
 
 document.addEventListener('click', function (e) {
   var aya = e.target.closest ? e.target.closest('.aya') : null;

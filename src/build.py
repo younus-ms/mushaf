@@ -169,6 +169,7 @@ def build():
     W = load_widths()
     hafs = read_hafs()
     taf = read_tafsir()
+    cn = json.load(open(D('data', 'cn-map.json'), encoding='utf-8'))
     missing = [a['id'] for a in hafs if (a['s'], a['a']) not in taf]
     if missing:
         print('WARN tafsir missing for %d ayas' % len(missing))
@@ -209,7 +210,8 @@ def build():
         s['ayas'] += 1
         jozz.setdefault(a['jz'], dict(n=a['jz'], p=a['p'], s=a['s'], a=a['a']))
         ayas_out.append([a['s'], a['a'], a['p'], a['words'], a['e'],
-                         taf.get((a['s'], a['a']), '')])
+                         taf.get((a['s'], a['a']), ''),
+                         cn.get('%d:%d' % (a['s'], a['a']), '')])
 
     data = dict(
         meta=dict(pages=604, lines=15, ayas=len(hafs)),

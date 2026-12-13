@@ -42,8 +42,11 @@ A mushaf app that renders the pages exactly as they are in the Madinah mushaf: 6
 <td align="center"><img src="docs/screenshots/06-night.png" width="440" alt="Night mode"><br><sub>الوضع الليلي · Night mode</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="docs/screenshots/07-mobile.png" width="230" alt="Phone view"><br><sub>على الموبايل · Phone view</sub></td>
+<td align="center"><img src="docs/screenshots/09-jozz.png" width="440" alt="Juz index"><br><sub>فهرس الأجزاء الثلاثين · Juz index</sub></td>
 <td align="center"><img src="docs/screenshots/08-settings.png" width="440" alt="Settings"><br><sub>الإعدادات: اللغة والوضع والتكبير · Settings</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><img src="docs/screenshots/07-mobile.png" width="230" alt="Phone view"><br><sub>على الموبايل · Phone view</sub></td>
 </tr>
 </table>
 

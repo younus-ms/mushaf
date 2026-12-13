@@ -64,7 +64,7 @@ function normWithMap(s) {
 function norm(s) { return normWithMap(s).n.trim(); }
 function buildIndex() {
   NORMED = new Array(AY.length);
-  for (var i = 0; i < AY.length; i++) NORMED[i] = norm(AY[i][4]);
+  for (var i = 0; i < AY.length; i++) NORMED[i] = norm(AY[i][4] + ' ' + AY[i][3].join(' '));
 }
 function buildIndex2() {
   NORMED2 = new Array(AY.length);
@@ -229,7 +229,7 @@ function buildPane(tab) {
     var j = '';
     JZ.forEach(function (z) {
       j += '<button class="row" data-p="' + z[1] + '"><span class="no">' + ui(z[0]) + '</span>' +
-        '<span class="tx"><b>' + T('juz') + ' ' + ui(z[0]) + '</b><i>' + SUR[z[2] - 1][2] + ' ' + z[3] + '</i></span>' +
+        '<span class="tx"><b>' + T('juz') + ' ' + ui(z[0]) + '</b><i>' + SUR[z[2] - 1][2] + ' ' + ui(z[3]) + '</i></span>' +
         '<span class="pg">' + ui(z[1]) + '</span></button>';
     });
     $('#pJozz').innerHTML = j;
@@ -246,7 +246,9 @@ function buildPane(tab) {
       $('#pMarks').innerHTML = m;
     }
   } else if (tab === 'search') {
-    setTimeout(function () { $('#q').focus(); }, 60);
+    var qi = $('#q');
+    try { qi.focus(); } catch (e) {}
+    setTimeout(function () { try { qi.focus(); } catch (e) {} }, 50);
   }
 }
 
@@ -334,22 +336,22 @@ function openSettings() {
     '<div class="seg"><button data-lang="ar" class="' + (S.lang === 'ar' ? 'on' : '') + '">العربية</button>' +
     '<button data-lang="en" class="' + (S.lang === 'en' ? 'on' : '') + '">English</button></div></div>' +
     '<div class="setrow"><span class="lb">' + T('night') + '</span><button class="switch ' + (S.theme === 'night' ? 'on' : '') + '" id="swNight"></button></div>' +
-    '<div class="setrow"><span class="lb">' + T('pageSize') + '</span><div class="step"><button id="zOut">−</button><span style="min-width:52px;text-align:center" id="zVal">' + Math.round(S.zoom * 100) + '%</span><button id="zIn">+</button></div></div>' +
-    '<div class="setrow"><span class="lb">' + T('tafsirSize') + '</span><div class="step"><button id="tOut">−</button><span style="min-width:52px;text-align:center" id="tVal">' + Math.round(S.tfs * 100) + '%</span><button id="tIn">+</button></div></div>';
+    '<div class="setrow"><span class="lb">' + T('pageSize') + '</span><div class="step"><button id="zOut">−</button><span style="min-width:52px;text-align:center" id="zVal">' + ui(Math.round(S.zoom * 100)) + '٪</span><button id="zIn">+</button></div></div>' +
+    '<div class="setrow"><span class="lb">' + T('tafsirSize') + '</span><div class="step"><button id="tOut">−</button><span style="min-width:52px;text-align:center" id="tVal">' + ui(Math.round(S.tfs * 100)) + '٪</span><button id="tIn">+</button></div></div>';
   showSheet(T('settings'), body);
   $('#swNight').onclick = function () { S.theme = S.theme === 'night' ? 'light' : 'night'; applyTheme(); this.classList.toggle('on'); save(); };
   $$('[data-lang]').forEach(function (b) { b.onclick = function () { setLang(b.dataset.lang); $$('[data-lang]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
-  $('#zIn').onclick = function () { S.zoom = Math.min(2.6, +(S.zoom + .1).toFixed(2)); $('#zVal').textContent = Math.round(S.zoom * 100) + '%'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
-  $('#zOut').onclick = function () { S.zoom = Math.max(.6, +(S.zoom - .1).toFixed(2)); $('#zVal').textContent = Math.round(S.zoom * 100) + '%'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
-  $('#tIn').onclick = function () { S.tfs = Math.min(2.2, +(S.tfs + .1).toFixed(2)); $('#tVal').textContent = Math.round(S.tfs * 100) + '%'; save(); };
-  $('#tOut').onclick = function () { S.tfs = Math.max(.7, +(S.tfs - .1).toFixed(2)); $('#tVal').textContent = Math.round(S.tfs * 100) + '%'; save(); };
+  $('#zIn').onclick = function () { S.zoom = Math.min(2.6, +(S.zoom + .1).toFixed(2)); $('#zVal').textContent = ui(Math.round(S.zoom * 100)) + '٪'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
+  $('#zOut').onclick = function () { S.zoom = Math.max(.6, +(S.zoom - .1).toFixed(2)); $('#zVal').textContent = ui(Math.round(S.zoom * 100)) + '٪'; sizePage(); fit(linesEl.classList.contains('sparse')); save(); };
+  $('#tIn').onclick = function () { S.tfs = Math.min(2.2, +(S.tfs + .1).toFixed(2)); $('#tVal').textContent = ui(Math.round(S.tfs * 100)) + '٪'; save(); };
+  $('#tOut').onclick = function () { S.tfs = Math.max(.7, +(S.tfs - .1).toFixed(2)); $('#tVal').textContent = ui(Math.round(S.tfs * 100)) + '٪'; save(); };
 }
 
 function openJump() {
   var body = '<div class="setrow"><span class="lb">' + T('jump') + '</span>' +
     '<input id="jIn" type="number" min="1" max="604" inputmode="numeric" style="width:96px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--page);text-align:center" value="' + S.p + '">' +
     '<button class="seg" id="jGo" style="padding:8px 16px;border-radius:9px">' + T('go') + '</button></div>' +
-    '<div class="hint">' + T('page') + ' 1 – 604</div>';
+    '<div class="hint">' + T('page') + ' ' + ui(1) + ' – ' + ui(604) + '</div>';
   showSheet(T('jump'), body);
   var go = function () {
     var v = parseInt($('#jIn').value, 10);
@@ -394,6 +396,9 @@ $('#bGear').onclick = openSettings;
 $('#bPrev').onclick = function () { render(S.p - 1, 0); };
 $('#bNext').onclick = function () { render(S.p + 1, 0); };
 $('#bJump').onclick = openJump;
+$$('.tab').forEach(function (t) {
+  t.onclick = function () { buildPane(t.dataset.pane); };
+});
 $('#dClose').onclick = closeDrawer;
 $('#shClose').onclick = hideSheet;
 scrim.onclick = function () { closeDrawer(); hideSheet(); };

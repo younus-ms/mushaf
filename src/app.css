@@ -268,3 +268,4 @@ html[dir=ltr] #bPrev .ic,html[dir=ltr] #bNext .ic{transform:scaleX(-1)}
 .srcname{font-size:14px;font-weight:700;color:var(--gold);display:flex;justify-content:space-between;gap:8px}
 .srccount{font-weight:400;font-size:12px;color:var(--muted)}
 .srcref{font-size:13px;line-height:1.75;margin-top:6px;color:var(--ink)}
+.tr.he,.tr.he2{direction:rtl;text-align:right;font-family:"Noto Sans Hebrew","Segoe UI",system-ui,sans-serif}

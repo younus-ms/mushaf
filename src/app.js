@@ -253,6 +253,22 @@ function fit(sparse) {
   var f = mx > 0 ? Math.min(100 * iw * 0.975 / mx, rowH / hr) : rowH / hr * 0.5;
   f = Math.max(8, Math.round(f * 10) / 10);
   linesEl.style.fontSize = f + 'px';
+  // The ink box has to fit, not the line box: some fonts (Amiri) put ascenders, descenders and
+  // the ayah rosette outside the row's line box. Measure what each row really needs and shrink
+  // until nothing overhangs, so no line can be clipped.
+  for (var pass = 0; pass < 4; pass++) {
+    var worst = 0;
+    for (i = 0; i < rows.length; i++) {
+      if (!tis[i]) continue;
+      var ov = rows[i].scrollHeight - rows[i].clientHeight;
+      if (ov > worst) worst = ov;
+    }
+    if (worst <= 1) break;
+    var nf = Math.max(8, Math.round(f * (rowH - worst - 1) / rowH * 10) / 10);
+    if (nf >= f) nf = Math.max(8, Math.round((f - 0.2) * 10) / 10);
+    f = nf;
+    linesEl.style.fontSize = f + 'px';
+  }
   var lim = iw * (sparse ? 0.995 : 0.86);
   for (i = 0; i < tis.length; i++) {
     if (!tis[i]) continue;
